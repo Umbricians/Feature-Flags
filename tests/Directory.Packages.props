@@ -3,7 +3,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <!-- Microsoft.Data.SqlClient for the integration tests: at least the version each major's lowest Umbraco brings in. A newer Umbraco may bring a
          newer one, which would be a package downgrade (NU1605), so the "Umbraco minors" workflow passes the newest with -p:SqlClientVersion=. -->
-    <SqlClientVersion Condition="'$(SqlClientVersion)' == ''">7.1.2</SqlClientVersion>
+    <SqlClientVersion Condition="'$(SqlClientVersion)' == ''">8.0.0</SqlClientVersion>
   </PropertyGroup>
 
   <ItemGroup>

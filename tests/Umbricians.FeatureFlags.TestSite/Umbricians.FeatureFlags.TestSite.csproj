@@ -12,6 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" VersionOverride="8.0.0" />
     <PackageReference Include="Umbraco.Cms" />
   </ItemGroup>
 
