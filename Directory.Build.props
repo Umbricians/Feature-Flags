@@ -21,7 +21,7 @@
     <UmbracoVersion Condition="'$(UmbracoVersion)' == ''">17.8.2</UmbracoVersion>
     <UmbracoTargetFramework>net10.0</UmbracoTargetFramework>
     <!-- Microsoft's ASP.NET Core packages the tests use, of the same .NET version. -->
-    <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
+    <AspNetCoreVersion>10.0.16</AspNetCoreVersion>
     <PackageValidationBaselineVersion>17.2.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(UmbracoMajor)' == '18'">
