@@ -22,6 +22,11 @@ updates:
       - dependency-name: "Umbraco.Cms.Api.Common"
       - dependency-name: "Umbraco.Cms.Api.Management"
       - dependency-name: "Umbraco.Cms.Web.Common"
+      # The integration tests pin Microsoft.Data.SqlClient to the lowest version that is at least what each major's
+      # lowest Umbraco brings in (see tests/Directory.Packages.props), so they run the driver a real site runs. A new
+      # major waits until Umbraco moves to it.
+      - dependency-name: "Microsoft.Data.SqlClient"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: npm
     directory: /src/Umbricians.FeatureFlags/Client
