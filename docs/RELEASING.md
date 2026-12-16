@@ -20,7 +20,10 @@ A tag builds and publishes only its own major: `v18.2.3` publishes `18.2.3` and 
 of any other major fails the build. A pre-release tag such as `v19.0.0-rc.1` publishes a pre-release. Only the package
 in `src/Umbricians.FeatureFlags` is packed; the demo site is built and smoke-tested but never published. Once a
 package is on NuGet, the run creates a matching GitHub release with generated notes and the `.nupkg` and `.snupkg`
-attached. The notes start at the previous stable release of the same major.
+attached. The notes start at the previous stable release of the same major. A stable release becomes the
+repository's Latest only when its major is at least the newest major with a stable release, so the majors' runs can
+finish in any order and a 17.x hotfix never takes Latest from 18.x or 19.x. Pre-releases never become Latest.
+[`build/release-options.mjs`](../build/release-options.mjs) picks these options, and its tests run on every build.
 
 ## A release
 
