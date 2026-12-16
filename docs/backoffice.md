@@ -170,8 +170,8 @@ of each supported Umbraco major every week to find a break early.
 ### The npm package
 
 `@umbricians/feature-flags` is optional: the NuGet package is all a site needs, and an extension written without the
-types runs the same. It has the types only. Its peer dependency on `@umbraco-cms/backoffice` is `^17.8.2` in 17.x, `^18.3.2` in 18.x and
-`^19.0.0-rc1` in 19.x, so install the version for your Umbraco major, such as `npm install -D @umbricians/feature-flags@18`.
+types runs the same. It has the types only. Its peer dependency on `@umbraco-cms/backoffice` is `^17.9.0` in 17.x, `^18.3.2` in 18.x and
+`^19.0.0` in 19.x, so install the version for your Umbraco major, such as `npm install -D @umbricians/feature-flags@18`.
 It has no runtime code, so there are no constants to import: write the strings, or build a token from them. Where you
 want a misspelt string to fail to compile, type it with the package's string literal aliases, such as
 `FeatureFlagEntityType` (`"umbricians-feature-flags-flag"`).
