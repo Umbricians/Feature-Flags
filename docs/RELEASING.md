@@ -60,8 +60,9 @@ named after its 17.x version.
    `Directory.Build.props` to the version just released. Packing fails when a major's public API breaks against its
    baseline, so breaking changes wait for a new Umbraco major.
 
-Umbraco 19 stays a pre-release until Umbraco 19.0.0 is out (due 10 December 2026), so until then leave `v19.x.y`
-out of step 4 and tag it as `v19.N.P-rc.M` on the release branch, as in the first release below.
+Umbraco 19.0.0 is out, so 19 is tagged on `main` with the others; its first stable release is `19.3.0`. When a
+future major is still a pre-release, leave its tag out of step 4 and tag it as `vNN.N.P-rc.M` on the release branch,
+as in the first release below.
 
 ## The first release
 
@@ -99,14 +100,14 @@ The first release is `17.0.0`. There is no 0.x or 1.0. Until Umbraco 19.0.0 is o
    `develop`, as in steps 5 to 8 above. Push `v17.0.0` before `v18.0.0` is fine either way: npm's `latest` ends on
    18.
 
-## Umbraco 19.0.0
+## A major leaving pre-release
 
-When Umbraco 19.0.0 is out:
+When a pre-release Umbraco major ships its `.0.0` (as Umbraco 19 did, released as Feature Flags `19.3.0`):
 
-1. In `Directory.Build.props`, change `UmbracoVersion` for 19 from `19.0.0-rc1` to `19.0.0`. Release it through
-   `develop` like any change.
-2. Tag `v19.0.0` on `main` with the release's other tags, as in a release. It is a stable release, so it must be
-   on `main`. Its notes start at the previous stable `v19.` release, if there is one.
+1. In `Directory.Build.props`, change that major's `UmbracoVersion` to the `.0.0`. Release it through `develop` like
+   any change.
+2. Tag it on `main` with the next release's other tags, with the same minor and patch. It is a stable release, so it
+   must be on `main`. Its notes start at the previous stable release of that major, if there is one.
 
 ## A hotfix
 

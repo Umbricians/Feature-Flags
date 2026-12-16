@@ -5,7 +5,7 @@ switched from the backoffice. It takes about ten minutes.
 
 ## Requirements
 
-- Umbraco 17.8.2 or later, 18.3.2 or later, or 19.0.0-rc1 or later. Install the Feature Flags major that matches your
+- Umbraco 17.9.0 or later, 18.3.2 or later, or 19.0.0 or later. Install the Feature Flags major that matches your
   Umbraco; see the [README](../README.md#installation).
 - A developer to declare flags and check them in the site's code. Editors switch flags, but they can't create them.
 

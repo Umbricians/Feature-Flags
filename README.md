@@ -56,17 +56,15 @@ Each Umbraco major has its own package. Install the one that matches your Umbrac
 
 | Umbraco version | Feature Flags to install |
 | --- | --- |
-| 17.8.2 or later | 17.x |
+| 17.9.0 or later | 17.x |
 | 18.3.2 or later | 18.x |
-| 19 | 19.x (a pre-release until Umbraco 19 ships) |
+| 19.0.0 or later | 19.x |
 
 NuGet picks the right one if you install the major that matches, for example:
 
 ```bash
 dotnet add package Umbricians.FeatureFlags --version 18.*
 ```
-
-Until Umbraco 19 ships, its package is a pre-release, so name it: `--version 19.0.0-rc.1`.
 
 Restart the site. No configuration is needed to get started: the package adds Microsoft.FeatureManagement if the site
 hasn't, adds its database table, and gives Administrators its permissions.

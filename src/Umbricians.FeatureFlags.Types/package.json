@@ -25,11 +25,11 @@
   ],
   "sideEffects": false,
   "peerDependencies": {
-    "@umbraco-cms/backoffice": "^17.8.2"
+    "@umbraco-cms/backoffice": "^17.9.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@umbraco-cms/backoffice": "17.8.2",
+    "@umbraco-cms/backoffice": "17.9.0",
     "typescript": "^7.0.2"
   },
   "scripts": {
