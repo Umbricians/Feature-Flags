@@ -54,7 +54,8 @@ internal sealed class ManageFlagsController : FeatureFlagsControllerBase
             request.Enabled,
             request.Conditions.Select(condition => new FlagCondition(condition.Name, (JsonObject)(condition.Parameters ?? new JsonObject()).DeepClone())).ToArray(),
             match);
-        return await RespondAsync(name, await _overrides.SaveAsync(name, settings, FeatureFlagChangeCause.Editor, CurrentUser(), cancellationToken), cancellationToken);
+        string? note = string.IsNullOrWhiteSpace(request.Note) ? null : request.Note.Trim();
+        return await RespondAsync(name, await _overrides.SaveAsync(name, settings, FeatureFlagChangeCause.Editor, CurrentUser(), cancellationToken, note), cancellationToken);
     }
 
     /// <summary>Switches a flag on or off, keeping who it is for.</summary>

@@ -67,6 +67,9 @@ public sealed class FeatureFlagOverrideSavingNotification : CancelableNotificati
 
     /// <summary>Why the override changed.</summary>
     public FeatureFlagChangeCause Cause { get; }
+
+    /// <summary>Why the change was made, in the editor's words; null when they gave no note, and for changes from code and member clean-up.</summary>
+    public string? Note { get; init; }
 }
 
 /// <summary>Published after an override is saved, and after this server has read the overrides again, so a check made by a handler sees the change. It can't be cancelled. Published on the server that made the change; to react on every server, handle <see cref="FeatureFlagsCacheRefresherNotification"/>. Also published, with the cause <see cref="FeatureFlagChangeCause.MemberCleanup"/>, when a deleted member or group is taken out of an audience.</summary>
@@ -133,6 +136,9 @@ public sealed class FeatureFlagOverrideSavedNotification : StatefulNotification
 
     /// <summary>Why the override changed.</summary>
     public FeatureFlagChangeCause Cause { get; }
+
+    /// <summary>Why the change was made, in the editor's words; null when they gave no note, and for changes from code and member clean-up.</summary>
+    public string? Note { get; init; }
 
     /// <summary>Messages for whoever asked for the change.</summary>
     public EventMessages Messages { get; }

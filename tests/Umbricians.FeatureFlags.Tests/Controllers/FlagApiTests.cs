@@ -66,7 +66,9 @@ public class FlagApiTests
                 _ => null,
             })).ToArray())
             : null),
-        site.Provider.GetRequiredService<AudienceGroups>());
+        site.Provider.GetRequiredService<AudienceGroups>(),
+        site.Provider.GetRequiredService<ConditionRegistry>(),
+        site.Provider.GetRequiredService<FlagCatalog>());
 
     private static FlagsController Controller(TestSite site, string userName = "Ada", ISiteRoots? roots = null) => new(
         site.Provider.GetRequiredService<FlagList>(),
@@ -408,5 +410,57 @@ public class FlagApiTests
         var conflict = (ConflictObjectResult)await Manager(site).SetEnabled("Checkout", new SetFlagEnabledRequestModel { Enabled = true }, default);
 
         Assert.That(((ProblemDetails)conflict.Value!).Detail, Does.Contain("cancelled"));
+    }
+
+    [Test]
+    public async Task The_history_says_what_each_change_was_who_made_it_and_why()
+    {
+        TestSite site = Site();
+        using var database = new Overrides.TestDatabase();
+        await database.CreateHistoryTableAsync();
+        var history = new FlagHistory(database.Scopes);
+        string on = FlagDefinitions.ToJson("Checkout", FlagSettings.ForAudience(true, null));
+        string custom = """{ "id": "Checkout", "enabled": true, "conditions": { "client_filters": [ { "name": "Nobody.Registered" } ] } }""";
+        var when = new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc);
+        await history.AddAsync(new FlagChange("Checkout", null, on, FeatureFlagChangeCause.Editor, Editor, when, "Launch day"));
+        await history.AddAsync(new FlagChange("Checkout", on, custom, FeatureFlagChangeCause.Code, null, when, null));
+        await history.AddAsync(new FlagChange("Promo.Removed", on, null, FeatureFlagChangeCause.MemberCleanup, null, when, null));
+        var controller = new HistoryController(history, Responses(site));
+
+        var page = (PagedViewModel<FlagChangeResponseModel>)((OkObjectResult)await controller.History()).Value!;
+        FlagChangeResponseModel[] changes = page.Items.ToArray();
+
+        Assert.That(page.Total, Is.EqualTo(3));
+        Assert.That(changes.Select(change => (change.FlagName, change.IsDeclared, change.Cause)), Is.EqualTo(new[]
+        {
+            ("Promo.Removed", false, "memberCleanup"), ("Checkout", true, "code"), ("Checkout", true, "editor"),
+        }));
+        Assert.That(changes[0].After, Is.Null);
+        Assert.That((changes[1].Before!.State, changes[1].After!.State), Is.EqualTo(("everyone", "custom")));
+        Assert.That((changes[2].ChangedByName, changes[2].Note, changes[2].Before), Is.EqualTo(("Ada", "Launch day", (FlagVersionModel?)null)));
+        Assert.That(changes[2].After!.Settings!.Enabled, Is.True);
+    }
+
+    [TestCase(-1, 25)]
+    [TestCase(0, 0)]
+    [TestCase(0, 101)]
+    public async Task A_page_of_history_the_API_cannot_give_is_a_400(int skip, int take)
+    {
+        using var database = new Overrides.TestDatabase();
+        var controller = new HistoryController(new FlagHistory(database.Scopes), Responses(Site()));
+
+        Assert.That(await controller.History(null, skip, take), Is.InstanceOf<BadRequestObjectResult>());
+    }
+
+    [TestCase("  Launch day ", "Launch day")]
+    [TestCase("   ", null)]
+    public async Task A_save_passes_its_note_to_the_notifications(string sent, string? expected)
+    {
+        TestSite site = Site();
+
+        await Manager(site).Save("Checkout", new SaveFlagRequestModel { Enabled = true, Note = sent }, default);
+
+        Assert.That(site.Events.Of<FeatureFlagOverrideSavingNotification>().Single().Note, Is.EqualTo(expected));
+        Assert.That(site.Events.Of<FeatureFlagOverrideSavedNotification>().Single().Note, Is.EqualTo(expected));
     }
 }

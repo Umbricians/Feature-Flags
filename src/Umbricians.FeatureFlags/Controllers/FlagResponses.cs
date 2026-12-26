@@ -2,6 +2,7 @@ using Umbraco.Cms.Core.Models.Membership;
 using Umbraco.Cms.Core.Services;
 using Umbricians.FeatureFlags.Flags;
 using Umbricians.FeatureFlags.Groups;
+using Umbricians.FeatureFlags.Overrides;
 
 namespace Umbricians.FeatureFlags.Controllers;
 
@@ -10,26 +11,67 @@ internal sealed class FlagResponses
 {
     private readonly IUserService _users;
     private readonly AudienceGroups _groups;
+    private readonly ConditionRegistry _conditions;
+    private readonly FlagCatalog _catalog;
 
-    public FlagResponses(IUserService users, AudienceGroups groups)
+    public FlagResponses(IUserService users, AudienceGroups groups, ConditionRegistry conditions, FlagCatalog catalog)
     {
         _users = users;
         _groups = groups;
+        _conditions = conditions;
+        _catalog = catalog;
     }
 
     public async Task<IReadOnlyList<FlagResponseModel>> ListAsync(IReadOnlyList<FeatureFlag> flags, CancellationToken cancellationToken) =>
-        Map(flags, await ReadGroupsAsync(flags, cancellationToken), await UserNamesAsync(flags));
+        Map(flags, await ReadGroupsAsync(flags, cancellationToken), await UserNamesAsync(flags.Select(flag => flag.Override?.UpdatedBy)));
 
     public async Task<FlagResponseModel> FlagAsync(FeatureFlag flag, CancellationToken cancellationToken) =>
         (await ListAsync([flag], cancellationToken))[0];
+
+    public async Task<IReadOnlyList<FlagChangeResponseModel>> ChangesAsync(IReadOnlyList<FlagChange> changes, CancellationToken cancellationToken)
+    {
+        IReadOnlyDictionary<Guid, string?> userNames = await UserNamesAsync(changes.Select(change => change.UserKey));
+        HashSet<string> declared = (await _catalog.GetAllAsync(cancellationToken))
+            .Where(flag => flag.IsDeclared).Select(flag => flag.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return changes.Select(change => new FlagChangeResponseModel
+        {
+            Id = change.Id,
+            FlagName = change.FlagName,
+            IsDeclared = declared.Contains(change.FlagName),
+            Cause = ApiNames.Cause(change.Cause),
+            ChangedBy = change.UserKey,
+            ChangedByName = change.UserKey is { } key ? userNames.GetValueOrDefault(key) : null,
+            ChangedUtc = change.ChangedUtc,
+            Note = change.Note,
+            Before = Version(change.JsonBefore),
+            After = Version(change.JsonAfter),
+        }).ToArray();
+    }
+
+    private FlagVersionModel? Version(string? json)
+    {
+        if (json is null)
+        {
+            return null;
+        }
+
+        FlagSettings? settings = FlagDefinitions.ReadOverride(json, out _);
+        return new FlagVersionModel
+        {
+            State = ApiNames.State(settings is null ? FeatureFlagState.Custom : _conditions.StateOf(settings)),
+            Summary = settings is null ? null : _conditions.Summarize(settings),
+            Settings = Settings(settings),
+            Definition = json,
+        };
+    }
 
     /// <summary>Reads the site's groups once for the whole response, and only when a flag has an audience to describe.</summary>
     private async Task<GroupDirectory?> ReadGroupsAsync(IReadOnlyList<FeatureFlag> flags, CancellationToken cancellationToken) =>
         flags.Any(flag => ReadableAudience(flag) is not null) ? await _groups.ReadAsync(cancellationToken) : null;
 
-    private async Task<IReadOnlyDictionary<Guid, string?>> UserNamesAsync(IReadOnlyList<FeatureFlag> flags)
+    private async Task<IReadOnlyDictionary<Guid, string?>> UserNamesAsync(IEnumerable<Guid?> keys)
     {
-        Guid[] userKeys = flags.Select(flag => flag.Override?.UpdatedBy).OfType<Guid>().Distinct().ToArray();
+        Guid[] userKeys = keys.OfType<Guid>().Distinct().ToArray();
         return userKeys.Length == 0
             ? new Dictionary<Guid, string?>()
             : (await _users.GetAsync(userKeys)).ToDictionary(user => user.Key, user => user.Name);

@@ -69,6 +69,18 @@ internal sealed class ConditionRegistry
     public bool AllRegistered(FlagSettings settings) => settings.Conditions.All(condition => Find(condition.Name) is not null);
 
     /// <summary>
+    /// What settings amount to. Settings with conditions nobody registered, or that the backoffice can't edit, are custom:
+    /// save and switch are refused for them, so they can't be called editable conditions.
+    /// </summary>
+    public FeatureFlagState StateOf(FlagSettings settings) => settings.State switch
+    {
+        FlagState.Off => FeatureFlagState.Off,
+        FlagState.Everyone => FeatureFlagState.Everyone,
+        FlagState.Audience => FeatureFlagState.Audience,
+        _ => AllRegistered(settings) && NotEditableReason(settings) is null ? FeatureFlagState.Conditions : FeatureFlagState.Custom,
+    };
+
+    /// <summary>
     /// The problems with every condition's parameters, each named for the condition it is about. A condition nobody
     /// registered is a problem too, since the backoffice and code can't vouch for what it saves.
     /// </summary>

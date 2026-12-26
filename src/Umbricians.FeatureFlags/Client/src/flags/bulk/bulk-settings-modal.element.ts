@@ -27,7 +27,7 @@ export class BulkSettingsModalElement extends UmbModalBaseElement<BulkSettingsMo
   #submit() {
     const state = this.#settings.getState();
     if (!state || this._blocked) return;
-    this.value = { request: settingsRequest(state) };
+    this.value = { request: settingsRequest(state, this.#settings.getNote()) };
     this._submitModal();
   }
 

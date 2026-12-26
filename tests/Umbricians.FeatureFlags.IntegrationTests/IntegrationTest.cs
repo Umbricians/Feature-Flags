@@ -7,7 +7,7 @@ namespace Umbricians.FeatureFlags.IntegrationTests;
 
 /// <summary>
 /// The start of every integration test: ignored when there is no SQL Server, and otherwise starting with no saved
-/// overrides in the site's database.
+/// overrides and no history in the site's database.
 /// </summary>
 public abstract class IntegrationTest
 {
@@ -23,7 +23,7 @@ public abstract class IntegrationTest
 
         await using SqlConnection connection = await Site.OpenConnectionAsync();
         await using SqlCommand command = connection.CreateCommand();
-        command.CommandText = $"DELETE FROM {FeatureFlagOverrideDto.TableName}";
+        command.CommandText = $"DELETE FROM {FeatureFlagOverrideDto.TableName}; DELETE FROM {FlagChangeDto.TableName}";
         await command.ExecuteNonQueryAsync();
         await Site.Services.GetRequiredService<OverrideCache>().ReloadAsync();
     }

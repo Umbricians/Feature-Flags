@@ -1,8 +1,9 @@
 import { css, customElement, html, nothing, property, repeat, state } from "@umbraco-cms/backoffice/external/lit";
 import { UmbLitElement } from "@umbraco-cms/backoffice/lit-element";
 import { UmbTextStyles } from "@umbraco-cms/backoffice/style";
-import type { UUIPopoverContainerElement, UUIRadioGroupEvent } from "@umbraco-cms/backoffice/external/uui";
+import type { UUIPopoverContainerElement, UUIRadioGroupEvent, UUITextareaEvent } from "@umbraco-cms/backoffice/external/uui";
 import type { ConditionMatch, FeatureFlag, FlagCondition, RegisteredCondition } from "../../api/feature-flags.resource.js";
+import { MAX_NOTE_LENGTH } from "../../api/types.js";
 import { displayNameOf, hasEditor, namesMatch } from "../../conditions/condition-names.js";
 import { stateLabel } from "../describe.js";
 import { FLAG_SETTINGS_EDITOR_CONTEXT } from "./flag-settings-editor.context-token.js";
@@ -38,6 +39,8 @@ export class FeatureFlagSettingsFormElement extends UmbLitElement {
   @state() private _addable: Array<RegisteredCondition> = [];
   @state() private _editorNames: Array<string> = [];
   @state() private _blocker: SaveBlocker | null = null;
+  @state() private _dirty = false;
+  @state() private _note = "";
 
   constructor() {
     super();
@@ -53,6 +56,8 @@ export class FeatureFlagSettingsFormElement extends UmbLitElement {
       this.observe(context.addable, (addable) => (this._addable = addable), "umbriciansAddable");
       this.observe(context.editorNames, (names) => (this._editorNames = names), "umbriciansEditorNames");
       this.observe(context.saveBlocker, (blocker) => (this._blocker = blocker), "umbriciansSaveBlocker");
+      this.observe(context.dirty, (dirty) => (this._dirty = dirty), "umbriciansDirty");
+      this.observe(context.note, (note) => (this._note = note), "umbriciansNote");
     });
   }
 
@@ -68,7 +73,25 @@ export class FeatureFlagSettingsFormElement extends UmbLitElement {
         </uui-radio-group>
         <p class="hint state-help">${this.localize.term(helpTerms[this._mode])}</p>
       </uui-box>
-      ${this._mode === "conditions" ? this.#renderConditions() : nothing}`;
+      ${this._mode === "conditions" ? this.#renderConditions() : nothing}
+      ${this.#takesNote ? this.#renderNote() : nothing}`;
+  }
+
+  /** One flag takes a note once there is a change to explain; several take one unless they are only switched off, which has none. */
+  get #takesNote() {
+    return !this.readonly && (this._flag ? this._dirty : this._mode !== "off");
+  }
+
+  #renderNote() {
+    return html`<uui-box headline=${this.localize.term("umbriciansFeatureFlags_note")}>
+      <uui-textarea
+        label=${this.localize.term("umbriciansFeatureFlags_note")}
+        placeholder=${this.localize.term("umbriciansFeatureFlags_notePlaceholder")}
+        maxlength=${MAX_NOTE_LENGTH}
+        rows="2"
+        .value=${this._note}
+        @input=${(e: UUITextareaEvent) => this.#context?.setNote(String(e.target.value))}></uui-textarea>
+    </uui-box>`;
   }
 
   #renderConditions() {
@@ -207,6 +230,9 @@ export class FeatureFlagSettingsFormElement extends UmbLitElement {
         display: flex;
         flex-direction: column;
         gap: var(--uui-size-space-2);
+      }
+      uui-textarea {
+        width: 100%;
       }
       .hint {
         color: var(--uui-color-text-alt);

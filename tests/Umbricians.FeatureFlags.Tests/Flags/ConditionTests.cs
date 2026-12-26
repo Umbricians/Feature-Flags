@@ -178,7 +178,8 @@ public class ConditionTests
         TestSite site = Site();
         var manager = new ManageFlagsController(
             site.Provider.GetRequiredService<FeatureFlagService>(),
-            new FlagResponses(Stub.Of<Umbraco.Cms.Core.Services.IUserService>((_, _) => null), site.Provider.GetRequiredService<AudienceGroups>()),
+            new FlagResponses(Stub.Of<Umbraco.Cms.Core.Services.IUserService>((_, _) => null), site.Provider.GetRequiredService<AudienceGroups>(),
+            site.Provider.GetRequiredService<ConditionRegistry>(), site.Provider.GetRequiredService<FlagCatalog>()),
             Stub.Of<Umbraco.Cms.Core.Security.IBackOfficeSecurityAccessor>((_, _) => null));
         FeatureFlagResult result = await Service(site).SaveAsync("Everyone", new FlagSettings(true, [Culture()]));
 
@@ -193,7 +194,8 @@ public class ConditionTests
 
     private static ManageFlagsController Manager(TestSite site) => new(
         site.Provider.GetRequiredService<FeatureFlagService>(),
-        new FlagResponses(Stub.Of<Umbraco.Cms.Core.Services.IUserService>((_, _) => null), site.Provider.GetRequiredService<AudienceGroups>()),
+        new FlagResponses(Stub.Of<Umbraco.Cms.Core.Services.IUserService>((_, _) => null), site.Provider.GetRequiredService<AudienceGroups>(),
+            site.Provider.GetRequiredService<ConditionRegistry>(), site.Provider.GetRequiredService<FlagCatalog>()),
         Stub.Of<Umbraco.Cms.Core.Security.IBackOfficeSecurityAccessor>((_, _) => null));
 
     [Test]

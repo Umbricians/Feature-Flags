@@ -13,7 +13,7 @@ import {
   type UmbRoutableWorkspaceContext,
   type UmbWorkspaceEditorContext,
 } from "@umbraco-cms/backoffice/workspace";
-import { fetchFlag, resetFlag, saveFlag, type FeatureFlag } from "../../api/feature-flags.resource.js";
+import { fetchFlag, resetFlag, saveFlag, type FeatureFlag, type FlagChange } from "../../api/feature-flags.resource.js";
 import { FeatureFlagsRequestError, describeFailure } from "../../api/request-error.js";
 import { FEATURE_FLAG_ENTITY_TYPE, FEATURE_FLAG_WORKSPACE_ALIAS } from "../../constants.js";
 import { flagEntity } from "../entity.js";
@@ -22,6 +22,7 @@ import { FEATURE_FLAGS_PERMISSION_MANAGE } from "../../permissions/constants.js"
 import { observePermission } from "../../permissions/permissions.js";
 import { stateLabel } from "../describe.js";
 import { mayDo } from "../display.js";
+import { canPutBack } from "../history/history.js";
 import { routedViewAlias } from "./routed-view.js";
 import { FeatureFlagEditorElement } from "./flag-editor.element.js";
 import { FlagSettingsEditorContext } from "./flag-settings-editor.context.js";
@@ -243,6 +244,39 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
         data: {
           message: this.#localize.term(removing ? "umbriciansFeatureFlags_removed" : "umbriciansFeatureFlags_resetDone", flag.name),
         },
+      });
+      await this.load();
+    } catch (error) {
+      this.#fail(error);
+    } finally {
+      this.#saving.setValue(false);
+    }
+  }
+
+  /** Puts the flag back to how it was before a change in its history, once confirmed. */
+  async putBack(change: FlagChange) {
+    const flag = this.#flag.getValue();
+    if (!flag || !canPutBack(change, flag, this.#canManage.getValue())) return;
+    const before = change.before?.settings;
+    const label = change.before ? stateLabel(this.#localize, change.before.state) : this.#localize.term("umbriciansFeatureFlags_putBackDefault");
+    try {
+      await umbConfirmModal(this, {
+        headline: this.#localize.term("umbriciansFeatureFlags_putBackHeadline", flag.name),
+        content: this.#localize.term("umbriciansFeatureFlags_putBackMessage", label, change.before?.summary ?? ""),
+        color: "warning",
+        confirmLabel: this.#localize.term("umbriciansFeatureFlags_putBack"),
+      });
+    } catch {
+      return;
+    } finally {
+      this.#reassertTitle();
+    }
+    this.#saving.setValue(true);
+    try {
+      if (before) await saveFlag(flag.name, { ...before, note: this.#localize.term("umbriciansFeatureFlags_putBackNote") });
+      else await resetFlag(flag.name);
+      this.#notifications?.peek("positive", {
+        data: { message: this.#localize.term("umbriciansFeatureFlags_putBackDone", flag.name) },
       });
       await this.load();
     } catch (error) {

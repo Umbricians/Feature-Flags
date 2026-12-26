@@ -1,4 +1,5 @@
 using Umbricians.FeatureFlags.Groups;
+using Umbricians.FeatureFlags.Overrides;
 
 namespace Umbricians.FeatureFlags.Flags;
 
@@ -51,6 +52,14 @@ internal static class ApiNames
     {
         FeatureFlagDeclaredIn.Configuration => "configuration",
         FeatureFlagDeclaredIn.FlagSource => "flagSource",
+        _ => "code",
+    };
+
+    /// <summary>What changed a flag, as the API says it.</summary>
+    public static string Cause(FeatureFlagChangeCause cause) => cause switch
+    {
+        FeatureFlagChangeCause.Editor => "editor",
+        FeatureFlagChangeCause.MemberCleanup => "memberCleanup",
         _ => "code",
     };
 

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Nodes;
+using Umbricians.FeatureFlags.Overrides;
 
 namespace Umbricians.FeatureFlags.Controllers;
 
@@ -228,6 +229,10 @@ internal sealed class SaveFlagRequestModel
 
     /// <summary><c>any</c> (the default) or <c>all</c>.</summary>
     public string Match { get; init; } = "any";
+
+    /// <summary>Why the change is made, for the flag's history.</summary>
+    [StringLength(FlagChange.MaxNoteLength)]
+    public string? Note { get; init; }
 }
 
 internal sealed class SetFlagEnabledRequestModel
@@ -247,4 +252,52 @@ internal sealed class RootResponseModel
     public required IReadOnlyList<string> Domains { get; init; }
 
     public bool Deleted { get; init; }
+}
+
+/// <summary>A change made to a flag on this site.</summary>
+internal sealed class FlagChangeResponseModel
+{
+    /// <summary>Its number in the history, higher for later changes.</summary>
+    public int Id { get; init; }
+
+    public required string FlagName { get; init; }
+
+    /// <summary>Whether anybody declares the flag now.</summary>
+    public bool IsDeclared { get; init; }
+
+    /// <summary><c>editor</c>, <c>code</c> or <c>memberCleanup</c>.</summary>
+    public required string Cause { get; init; }
+
+    /// <summary>The key of the backoffice user who made it, when there was one.</summary>
+    public Guid? ChangedBy { get; init; }
+
+    /// <summary>That user's name, when they still exist.</summary>
+    public string? ChangedByName { get; init; }
+
+    public DateTime ChangedUtc { get; init; }
+
+    /// <summary>Why, when the editor said.</summary>
+    public string? Note { get; init; }
+
+    /// <summary>The flag's override before the change; null when it used its default.</summary>
+    public FlagVersionModel? Before { get; init; }
+
+    /// <summary>Its override after the change; null when it was reset to its default.</summary>
+    public FlagVersionModel? After { get; init; }
+}
+
+/// <summary>What a flag was set to at one time.</summary>
+internal sealed class FlagVersionModel
+{
+    /// <summary><c>off</c>, <c>everyone</c>, <c>audience</c>, <c>conditions</c> or <c>custom</c>.</summary>
+    public required string State { get; init; }
+
+    /// <summary>What its conditions amount to in one line, or null when it has none to describe.</summary>
+    public string? Summary { get; init; }
+
+    /// <summary>Its settings, or null when it used more than settings can say.</summary>
+    public FlagSettingsModel? Settings { get; init; }
+
+    /// <summary>The flag as it was stored, in Microsoft's <c>feature_management</c> JSON.</summary>
+    public required string Definition { get; init; }
 }
