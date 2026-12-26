@@ -131,7 +131,8 @@ change would come only in the package for a new Umbraco major, as `/api/v2/`, an
 ## Good to know
 
 - **Last save wins.** There is no `ETag` or `If-Match`: a save replaces what is there, whoever saved it last.
-- **No bulk endpoint.** To change many flags, call `PUT flag` once for each.
+- **No bulk endpoint.** To change many flags, call `PUT flag` once for each, as the backoffice does when an editor
+  changes several at once.
 - A save replaces all of a flag's conditions, so send the ones you want to keep as well as the ones you change. Read
   the flag first with `GET flag`.
 - Changes made through the API publish the same [notifications](notifications.md) as any other, with the cause `Editor`.

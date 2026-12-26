@@ -17,6 +17,11 @@ export class FeatureFlagsSummaryContext extends UmbContextBase {
     this.load();
   }
 
+  /** The site's environment, or an empty string while it isn't known. */
+  getEnvironment() {
+    return this.#summary.getValue()?.environment ?? "";
+  }
+
   async load() {
     try {
       this.#summary.setValue(await fetchSummary());

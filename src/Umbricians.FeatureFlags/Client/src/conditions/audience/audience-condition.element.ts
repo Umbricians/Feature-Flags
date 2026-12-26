@@ -21,14 +21,14 @@ import {
   type AudienceSide,
 } from "../../flags/audience.js";
 import { describeAudience } from "../../flags/describe.js";
-import { FEATURE_FLAG_WORKSPACE_CONTEXT } from "../../flags/workspace/flag-workspace.context-token.js";
+import { FLAG_SETTINGS_EDITOR_CONTEXT } from "../../flags/workspace/flag-settings-editor.context-token.js";
 import type { UmbriciansFeatureFlagsConditionElement } from "../condition.extension.js";
 
 /**
  * The editor of the audience condition (`Microsoft.Targeting`): members, member groups and groups from group providers, with a percentage of everyone else and of each group, and
  * the members and groups left out.
  * It takes the condition's parameters in `value` and, when an editor changes them, sets `value` and fires `change`. What
- * each group is, and the groups the site's providers offer, come from the flag editor's workspace.
+ * each group is, and the groups the site's providers offer, come from the settings editor it is in.
  */
 @customElement("umbricians-feature-flags-audience-condition")
 export class AudienceConditionElement extends UmbLitElement implements UmbriciansFeatureFlagsConditionElement {
@@ -50,7 +50,7 @@ export class AudienceConditionElement extends UmbLitElement implements Umbrician
 
   constructor() {
     super();
-    this.consumeContext(FEATURE_FLAG_WORKSPACE_CONTEXT, (context) => {
+    this.consumeContext(FLAG_SETTINGS_EDITOR_CONTEXT, (context) => {
       if (!context) return;
       this.observe(
         context.flag,

@@ -14,6 +14,8 @@ export const FEATURE_FLAG_WORKSPACE_ALIAS = "Umbricians.FeatureFlags.Workspace.F
 export const FEATURE_FLAGS_COLLECTION_ALIAS = "Umbricians.FeatureFlags.Collection";
 export const FEATURE_FLAGS_COLLECTION_REPOSITORY_ALIAS = "Umbricians.FeatureFlags.Repository.Collection";
 
+export const FEATURE_FLAGS_BULK_SETTINGS_MODAL_ALIAS = "Umbricians.FeatureFlags.Modal.BulkSettings";
+
 /** The `type` of a manifest that registers the editor of a condition. */
 export const FEATURE_FLAGS_CONDITION_MANIFEST_TYPE = "umbriciansFeatureFlagsCondition";
 
