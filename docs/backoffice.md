@@ -52,6 +52,24 @@ Turning a flag off keeps who it was for, so turning it back on gives it to the s
 
 The site picks up a change within a few seconds, on every server.
 
+## Changing several flags at once
+
+Tick the box beside each flag you want to change, in the list or on the cards. The box on a section's heading ticks
+every flag in the section, including those on other pages; when the list is filtered, only the flags that match. A bar
+then shows how many are selected, with what you can do to them:
+
+- **Turn on** asks you to confirm first, saying how many will be on for everyone and how many only when the conditions
+  they kept hold.
+- **Turn off** happens straight away. Each flag keeps who it was for.
+- **Custom settings...** opens the same form as [one flag's settings](#choosing-who-a-flag-is-for). What you choose
+  replaces the settings and conditions of every selected flag, except that **Off** leaves each flag's conditions as they
+  are.
+- **Reset to default** removes the settings saved here, after asking you to confirm.
+
+Flags are changed one after another, so if one can't be changed the others still are. A message then lists each flag
+that wasn't changed, and why. Flags already as you asked are left alone. A flag that can't be changed here has no box,
+and nor does any flag when you can't change flags.
+
 ## Choosing who a flag is for
 
 Choose a flag's name to open it.

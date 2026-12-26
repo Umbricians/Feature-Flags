@@ -307,8 +307,8 @@ package's major follows Umbraco's, one package per major from one source, so 17.
 ### Later
 
 If asked for: variants; repeating time windows; ids for visitors who aren't signed in; conditions by culture; a
-test package; an ASP.NET Core health check; columns in the flag list; `ETag` / `If-Match` and saving several flags
-at once; a note on a change, and a history screen; a connector for Umbraco Deploy or uSync; reading details from Azure App Configuration; marking a single
+test package; an ASP.NET Core health check; columns in the flag list; `ETag` / `If-Match`; saving several flags
+in one request, so that all of them change or none does; a note on a change, and a history screen; a connector for Umbraco Deploy or uSync; reading details from Azure App Configuration; marking a single
 flag read-only in its declaration; a prefix or startup check for provider groups named like member groups; asking
 group providers about visitors who aren't signed in; sections as shortcuts in the Settings tree.
 

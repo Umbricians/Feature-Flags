@@ -46,8 +46,15 @@ export class FeatureFlagsRootViewElement extends UmbLitElement {
     UmbTextStyles,
     css`
       :host {
-        display: block;
+        display: flex;
+        flex-direction: column;
         height: 100%;
+      }
+      /* What the intro leaves, not the full height, or the bar of actions for selected flags is pushed out of view. */
+      umb-collection {
+        flex: 1;
+        min-height: 0;
+        height: auto;
       }
       .intro {
         display: flex;

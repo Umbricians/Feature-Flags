@@ -9,6 +9,8 @@ import type { FeatureFlagsCollectionFilter } from "./flags-collection.repository
 import "./flags-filters.element.js";
 import "./flag-switch.element.js";
 import "./flag-row-actions.element.js";
+import "../bulk/flag-select.element.js";
+import "../bulk/section-select.element.js";
 
 /** The flag list as a table, in its sections. */
 @customElement("umbricians-feature-flags-table-view")
@@ -42,11 +44,20 @@ export class FeatureFlagsTableViewElement extends UmbCollectionViewElementBase<F
               : nothing}
           </uui-table-head>
           ${sections(this._items, this._orderBy).map(
-            (section) => html`
+            (section, index, all) => html`
               ${this._orderBy === "updated"
                 ? nothing
                 : html`<uui-table-row class="section">
-                    <uui-table-cell>${section.name ?? this.localize.term("umbriciansFeatureFlags_noSection")}</uui-table-cell>
+                    <uui-table-cell>
+                      <div class="selectable">
+                        <umbricians-feature-flags-section-select
+                          .section=${section.name}
+                          .items=${section.items}
+                          .first=${index === 0}
+                          .last=${index === all.length - 1}></umbricians-feature-flags-section-select>
+                        ${section.name ?? this.localize.term("umbriciansFeatureFlags_noSection")}
+                      </div>
+                    </uui-table-cell>
                     <uui-table-cell></uui-table-cell>
                     <uui-table-cell></uui-table-cell>
                     <uui-table-cell></uui-table-cell>
@@ -64,10 +75,13 @@ export class FeatureFlagsTableViewElement extends UmbCollectionViewElementBase<F
   #renderRow(item: FeatureFlagCollectionItem) {
     return html`<uui-table-row>
       <uui-table-cell>
-        <div class="name">
-          ${flagName(item, this._orderBy)}
-          ${item.description ? html`<small>${item.description}</small>` : nothing}
-          ${item.tags.length ? html`<div class="tags">${item.tags.map((tag) => html`<uui-tag look="placeholder">${tag}</uui-tag>`)}</div>` : nothing}
+        <div class="selectable">
+          <umbricians-feature-flags-select .item=${item}></umbricians-feature-flags-select>
+          <div class="name">
+            ${flagName(item, this._orderBy)}
+            ${item.description ? html`<small>${item.description}</small>` : nothing}
+            ${item.tags.length ? html`<div class="tags">${item.tags.map((tag) => html`<uui-tag look="placeholder">${tag}</uui-tag>`)}</div>` : nothing}
+          </div>
         </div>
       </uui-table-cell>
       <uui-table-cell>
@@ -123,7 +137,13 @@ export class FeatureFlagsTableViewElement extends UmbCollectionViewElementBase<F
         font-weight: bold;
         background: var(--uui-color-surface-alt);
       }
+      .selectable {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--uui-size-space-3);
+      }
       .name {
+        min-width: 0;
         display: flex;
         flex-direction: column;
         gap: var(--uui-size-space-1);

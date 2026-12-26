@@ -99,6 +99,33 @@ export default {
     removeMessage: "No flag source declares this flag any more, so its setting has no effect. Removing it can't be undone.",
     removed: (name: string) => `Removed the setting for ${name}.`,
 
+    // Changing several flags
+    selectFlag: (name: string) => `Select ${name}`,
+    selectSection: (name: string) => `Select every flag in ${name}`,
+    selectFailed: "The section's flags couldn't be selected",
+    turnOff: "Turn off",
+    changeSettings: "Custom settings...",
+    bulkMore: (count: number) => `and ${count} more`,
+    bulkOnHeadline: (count: number) => `Turn on ${plural(count, "flag", "flags")}?`,
+    bulkOnMessage: (everyone: number, conditions: number, environment: string) => {
+      const parts = [
+        everyone ? `${everyone} will be on for everyone` : "",
+        conditions ? `${conditions} will be on only when ${conditions === 1 ? "its" : "their"} saved conditions hold` : "",
+      ].filter((part) => part);
+      return `In ${environment}, ${parts.join(" and ")}, as soon as every server picks up the change.`;
+    },
+    bulkResetHeadline: (count: number) => `Reset ${plural(count, "flag", "flags")} to ${count === 1 ? "its default" : "their defaults"}?`,
+    bulkResetMessage: (environment: string) => `Settings saved here in ${environment} are removed, and each flag goes back to the developers' setting.`,
+    bulkSettingsHeadline: (count: number) => `Settings for ${plural(count, "flag", "flags")}`,
+    bulkSettingsReplace: (environment: string) => `These settings replace the current settings and conditions of each of these flags in ${environment}:`,
+    bulkSettingsOff: (environment: string) => `These flags are switched off in ${environment}. Each keeps its own conditions for when it is switched back on:`,
+    bulkSettingsConfirm: (count: number) => `Change ${plural(count, "flag", "flags")}`,
+    bulkProgress: "Changing flags",
+    bulkDone: (count: number, environment: string) => `Changed ${plural(count, "flag", "flags")} in ${environment}.`,
+    bulkStopped: (count: number, environment: string, total: number) => `Stopped after changing ${count} of ${plural(total, "flag", "flags")} in ${environment}.`,
+    bulkNothing: "No flags were changed: none of those selected can be, or needs to be.",
+    bulkFailed: (count: number) => `${plural(count, "flag wasn't", "flags weren't")} changed`,
+
     // Editor
     offHelp: "Nobody gets the feature. Who it was for is kept for when it is switched back on.",
     everyoneHelp: "Every visitor, signed in or not.",
