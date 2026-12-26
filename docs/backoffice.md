@@ -143,6 +143,21 @@ When the developers remove a flag that someone had changed here, its setting is 
 **Show** filter lists these as **Undeclared flags**, with a count. Choose **Remove** to delete one; this can't be
 undone.
 
+## Finding stale flags
+
+A flag that has done its job is best removed from the code. The **Stale** tab beside the list shows the likely ones:
+
+- flags whose setting here hasn't changed for the time you choose (90 days to begin with), longest first;
+- flags that are on for everyone by default and that nobody has changed here. There is no date for these, so they are
+  listed whichever time you choose.
+
+Each comes with a suggestion for the developers: keep the feature and remove its flag, remove both, or check whether the
+conditions are still needed. They are only suggestions. A flag kept as an off switch for emergencies is meant to stay on
+for months, and another environment may still need a flag that is stale in this one.
+
+A flag that is off by default and was never changed here isn't listed: it is usually new, and Feature Flags can't tell
+how long it has been that way.
+
 ## When you can't change anything
 
 - **You can see flags but not change them:** your user group has **View feature flags** but not **Change feature
