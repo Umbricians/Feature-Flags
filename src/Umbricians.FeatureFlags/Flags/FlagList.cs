@@ -58,9 +58,9 @@ internal sealed class FlagList
 
     /// <summary>
     /// A page of the declared flags that may have done their job, so their code can be tidied up: those whose override
-    /// hasn't changed for <paramref name="days"/> days, longest first, then those on for everyone by default that nobody
-    /// has changed here. A flag that is off by default and never changed isn't one: it is usually new, and nothing says how
-    /// long it has been that way.
+    /// hasn't changed for <paramref name="days"/> days, longest first, then those on for everyone by default that have no
+    /// setting here. A flag that is off by default and has no setting here isn't one: it is usually new, and nothing says
+    /// how long it has been that way.
     /// </summary>
     public async Task<FlagListResult> StaleAsync(int days, int skip, int take, CancellationToken cancellationToken)
     {

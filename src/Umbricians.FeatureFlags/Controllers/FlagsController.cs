@@ -80,7 +80,7 @@ internal sealed class FlagsController : FeatureFlagsControllerBase
 
     /// <summary>
     /// A page of the flags that may have done their job: those whose setting here hasn't changed for some days, longest
-    /// first, then those on for everyone by default that nobody has changed here.
+    /// first, then those on for everyone by default that have no setting here.
     /// </summary>
     /// <param name="days">How many days a setting must have been unchanged, from 1 to 3650.</param>
     /// <param name="skip">How many flags to skip.</param>

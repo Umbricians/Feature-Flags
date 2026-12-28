@@ -72,7 +72,7 @@ export default {
     staleUnchangedFor: "Not changed here for",
     staleDays: (count: number) => (count === 365 ? "1 year" : `${count} days`),
     staleSince: "Unchanged since",
-    staleNeverChanged: "On by default, never changed here",
+    staleNeverChanged: "On by default, no setting here",
     staleSuggestion: "Suggestion",
     staleRemoveFlag: "Keep the feature and remove its flag.",
     staleRemoveFeature: "If nobody plans to use it, remove the feature and its flag.",
