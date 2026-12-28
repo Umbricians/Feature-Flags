@@ -298,6 +298,9 @@ internal sealed class FlagVersionModel
     /// <summary>Its settings, or null when it used more than settings can say.</summary>
     public FlagSettingsModel? Settings { get; init; }
 
+    /// <summary>Whether a save would accept these settings, so the flag can be put back to them.</summary>
+    public bool CanPutBack { get; init; }
+
     /// <summary>The flag as it was stored, in Microsoft's <c>feature_management</c> JSON.</summary>
     public required string Definition { get; init; }
 }
