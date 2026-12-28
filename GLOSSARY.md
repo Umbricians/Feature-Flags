@@ -101,6 +101,11 @@ feature. Not a [group](#group).
 One Umbraco install in one environment, with its own database and so its own overrides. It may have several
 [roots](#root).
 
+## Stale flag
+
+A declared flag that may have done its job: its override hasn't changed for a long time, or it is on for everyone by
+default with no override. A suggestion to look at it, not a fault.
+
 ## State
 
 How a flag is evaluated: *off*, *on for everyone*, *on for an audience*, or *on with conditions*. In Microsoft's

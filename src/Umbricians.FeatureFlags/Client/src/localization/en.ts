@@ -65,6 +65,21 @@ export default {
     usesDefault: "Default",
     changedBy: (name: string, when: string) => `${name} · ${when}`,
 
+    // Stale flags
+    stale: "Stale",
+    staleIntro:
+      "Flags that may have done their job, so the developers can remove them from the code. This looks at this site only: check your other environments before removing one.",
+    staleUnchangedFor: "Not changed here for",
+    staleDays: (count: number) => (count === 365 ? "1 year" : `${count} days`),
+    staleSince: "Unchanged since",
+    staleNeverChanged: "On by default, no setting here",
+    staleSuggestion: "Suggestion",
+    staleRemoveFlag: "Keep the feature and remove its flag.",
+    staleRemoveFeature: "If nobody plans to use it, remove the feature and its flag.",
+    staleReview: "Check whether it still needs its conditions.",
+    staleEmpty: "No stale flags.",
+    staleFailed: "The stale flags couldn't be loaded",
+
     // Audience in words
     everyone: "everyone",
     nobody: "nobody yet",
@@ -98,6 +113,33 @@ export default {
     removeHeadline: (name: string) => `Remove the setting for ${name}?`,
     removeMessage: "No flag source declares this flag any more, so its setting has no effect. Removing it can't be undone.",
     removed: (name: string) => `Removed the setting for ${name}.`,
+
+    // Changing several flags
+    selectFlag: (name: string) => `Select ${name}`,
+    selectSection: (name: string) => `Select every flag in ${name}`,
+    selectFailed: "The section's flags couldn't be selected",
+    turnOff: "Turn off",
+    changeSettings: "Custom settings...",
+    bulkMore: (count: number) => `and ${count} more`,
+    bulkOnHeadline: (count: number) => `Turn on ${plural(count, "flag", "flags")}?`,
+    bulkOnMessage: (everyone: number, conditions: number, environment: string) => {
+      const parts = [
+        everyone ? `${everyone} will be on for everyone` : "",
+        conditions ? `${conditions} will be on only when ${conditions === 1 ? "its" : "their"} saved conditions hold` : "",
+      ].filter((part) => part);
+      return `In ${environment}, ${parts.join(" and ")}, as soon as every server picks up the change.`;
+    },
+    bulkResetHeadline: (count: number) => `Reset ${plural(count, "flag", "flags")} to ${count === 1 ? "its default" : "their defaults"}?`,
+    bulkResetMessage: (environment: string) => `Settings saved here in ${environment} are removed, and each flag goes back to the developers' setting.`,
+    bulkSettingsHeadline: (count: number) => `Settings for ${plural(count, "flag", "flags")}`,
+    bulkSettingsReplace: (environment: string) => `These settings replace the current settings and conditions of each of these flags in ${environment}:`,
+    bulkSettingsOff: (environment: string) => `These flags are switched off in ${environment}. Each keeps its own conditions for when it is switched back on:`,
+    bulkSettingsConfirm: (count: number) => `Change ${plural(count, "flag", "flags")}`,
+    bulkProgress: "Changing flags",
+    bulkDone: (count: number, environment: string) => `Changed ${plural(count, "flag", "flags")} in ${environment}.`,
+    bulkStopped: (count: number, environment: string, total: number) => `Stopped after changing ${count} of ${plural(total, "flag", "flags")} in ${environment}.`,
+    bulkNothing: "No flags were changed: none of those selected can be, or needs to be.",
+    bulkFailed: (count: number) => `${plural(count, "flag wasn't", "flags weren't")} changed`,
 
     // Editor
     offHelp: "Nobody gets the feature. Who it was for is kept for when it is switched back on.",
@@ -158,6 +200,27 @@ export default {
     loading: "Loading the sites...",
     rootsFailed: "The sites couldn't be loaded.",
     deletedSite: "a deleted site",
+    note: "Note",
+    notePlaceholder: "Why are you making this change? (optional, shown in the history)",
+    history: "History",
+    historyIntro: "Every change made to a flag on this site, newest first.",
+    historyEmpty: "No changes yet. Changes made before this version of Feature Flags weren't recorded.",
+    historyFailed: "The history couldn't be loaded",
+    historyWhen: "When",
+    historyBefore: "Before",
+    historyAfter: "After",
+    historyWho: "Changed by",
+    historyDeletedUser: "A deleted user",
+    historyMemberCleanup: "Automatic: a deleted member or group was removed",
+    historyCode: "Code",
+    historyCodeFor: (name: string) => `Code, for ${name}`,
+    putBack: "Put back",
+    putBackDefault: "its default",
+    putBackHeadline: (name: string) => `Put ${name} back?`,
+    putBackMessage: (state: string, summary: string) =>
+      `It will go back to how it was before this change: ${state}${summary ? ` (${summary})` : ""}. Any changes made since are replaced.`,
+    putBackNote: "Put back from the history",
+    putBackDone: (name: string) => `${name} is back to how it was.`,
     definition: "Definition",
     definitionHelp: "The flag exactly as it is stored and as Microsoft.FeatureManagement reads it.",
     definitionDefault: "The flag uses its default from where it is declared. Saving a change here stores it as an override.",

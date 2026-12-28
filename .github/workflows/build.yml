@@ -92,6 +92,10 @@ jobs:
         with:
           dotnet-version: ${{ matrix.sdk }}
 
+      # The release job runs build/release-options.mjs, so its tests run on every build.
+      - name: Test the build scripts
+        run: node --test "build/*.test.mjs"
+
       # The lowest Umbraco version of this major, from Directory.Build.props: the client and the types are built
       # against its backoffice.
       - name: Find the Umbraco version
@@ -278,14 +282,23 @@ jobs:
     permissions:
       contents: write # create the release
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: build
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: nuget-package-*
           merge-multiple: true
           path: artifacts
 
-      # Tags with a pre-release suffix (v17.3.0-beta.1) become GitHub pre-releases. Notes start at the last stable
-      # release of the same major, so a release after betas lists everything since then. Re-running leaves an existing release alone.
+      # build/release-options.mjs picks the options: a pre-release for a suffixed tag, notes from the last release of
+      # the same Umbraco major, and Latest only for the newest major, so the majors' release jobs can finish in any
+      # order. Re-running leaves an existing release alone.
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -295,9 +308,10 @@ jobs:
             echo "Release $TAG already exists"
             exit 0
           fi
-          options=(--repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes --verify-tag)
-          [[ "$TAG" == *-* ]] && options+=(--prerelease)
-          major="${TAG#v}"; major="${major%%.*}"
-          previous=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 100 --json tagName --jq "[.[] | select(.tagName | startswith(\"v$major.\"))][0].tagName // empty")
-          [[ -n "$previous" ]] && options+=(--notes-start-tag "$previous")
-          gh release create "$TAG" artifacts/* "${options[@]}"
+          # Each command is an assignment of its own, so a failed `gh release list` or script stops the step: the
+          # default shell runs bash with -e but not pipefail, so a failure inside a pipeline wouldn't.
+          releases=$(gh release list --repo "$GITHUB_REPOSITORY" --exclude-pre-releases --limit 100 --json tagName)
+          chosen=$(node build/release-options.mjs "$TAG" <<< "$releases")
+          mapfile -t options <<< "$chosen"
+          echo "Options: ${options[*]}"
+          gh release create "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --title "$TAG" --generate-notes --verify-tag "${options[@]}"

@@ -25,6 +25,8 @@ public class FeatureFlagsComposer : IComposer
         builder.CacheRefreshers().Add<FeatureFlagsCacheRefresher>();
         builder.AddNotificationAsyncHandler<MemberDeletedNotification, MemberDeletedHandler>();
         builder.AddNotificationAsyncHandler<MemberGroupDeletedNotification, MemberGroupDeletedHandler>();
+        builder.AddNotificationAsyncHandler<FeatureFlagOverrideSavedNotification, FlagHistoryRecorder>();
+        builder.AddNotificationAsyncHandler<FeatureFlagOverrideResetNotification, FlagHistoryRecorder>();
         builder.AddNotificationHandler<UmbracoApplicationStartedNotification, OverrideCacheWarmup>();
         builder.AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, StartupChecks>();
     }

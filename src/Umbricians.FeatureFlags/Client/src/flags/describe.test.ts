@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { UmbLocalizationController } from "@umbraco-cms/backoffice/localization-api";
 import en from "../localization/en.ts";
-import { describeAudience } from "./describe.ts";
+import { describeAudience, staleSuggestion } from "./describe.ts";
 import { countAudience, emptyAudience } from "./audience.ts";
 import type { AudienceGroup } from "../api/types.ts";
 
@@ -27,4 +27,24 @@ test("groups all in full have no part to mention", () => {
   const audience = { ...emptyAudience(), groups: [group("a", 100)] };
 
   assert.equal(describeAudience(localize, countAudience(audience)), "1 other group");
+});
+
+test("a stale flag on for everyone is suggested to lose its flag", () => {
+  assert.equal(staleSuggestion(localize, "everyone"), "Keep the feature and remove its flag.");
+});
+
+test("a stale flag that is off is suggested to lose its feature and flag", () => {
+  assert.equal(staleSuggestion(localize, "off"), "If nobody plans to use it, remove the feature and its flag.");
+});
+
+test("a stale flag with conditions is suggested to have its conditions checked", () => {
+  assert.equal(staleSuggestion(localize, "conditions"), "Check whether it still needs its conditions.");
+});
+
+test("a stale flag on for an audience is suggested to have its conditions checked", () => {
+  assert.equal(staleSuggestion(localize, "audience"), "Check whether it still needs its conditions.");
+});
+
+test("a stale flag in a custom state is suggested to have its conditions checked", () => {
+  assert.equal(staleSuggestion(localize, "custom"), "Check whether it still needs its conditions.");
 });

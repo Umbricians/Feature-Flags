@@ -36,9 +36,9 @@ export class FeatureFlagEditorElement extends UmbLitElement {
       this.observe(context.flag, (flag) => (this._flag = flag), "umbriciansFlag");
       this.observe(context.loading, (loading) => (this._loading = loading), "umbriciansLoading");
       this.observe(context.notFound, (notFound) => (this._notFound = notFound), "umbriciansNotFound");
-      this.observe(context.dirty, (dirty) => (this._dirty = dirty), "umbriciansDirty");
+      this.observe(context.settings.dirty, (dirty) => (this._dirty = dirty), "umbriciansDirty");
       this.observe(context.saving, (saving) => (this._saving = saving), "umbriciansSaving");
-      this.observe(context.saveBlocker, (blocker) => (this._blocked = blocker !== null), "umbriciansSaveBlocker");
+      this.observe(context.settings.saveBlocker, (blocker) => (this._blocked = blocker !== null), "umbriciansSaveBlocker");
       this.observe(context.canManage, (canManage) => (this._canManage = canManage), "umbriciansCanManage");
     });
   }

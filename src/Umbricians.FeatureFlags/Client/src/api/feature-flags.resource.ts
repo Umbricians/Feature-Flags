@@ -4,6 +4,7 @@ import { FeatureFlagsRequestError, readProblem } from "./request-error.js";
 import type {
   FeatureFlag,
   FeatureFlagSummary,
+  FlagChange,
   FlagQuery,
   PagedResult,
   ProviderGroup,
@@ -45,9 +46,30 @@ const nameQuery = (name: string) => `name=${encodeURIComponent(name)}`;
 export const fetchFlags = (query: FlagQuery) =>
   request<PagedResult<FeatureFlag>>("GET", `flags?${flagsQueryString(query)}`);
 
+/** The most flags the server gives in one page. */
+const MAX_PAGE_SIZE = 100;
+
+/** Every flag that matches, however many pages that takes. */
+export async function fetchAllFlags(query: Omit<FlagQuery, "skip" | "take">): Promise<Array<FeatureFlag>> {
+  const flags: Array<FeatureFlag> = [];
+  for (;;) {
+    const page = await fetchFlags({ ...query, skip: flags.length, take: MAX_PAGE_SIZE });
+    flags.push(...page.items);
+    if (page.items.length === 0 || flags.length >= page.total) return flags;
+  }
+}
+
+/** A page of the flags that may have done their job: unchanged for this many days, or on for everyone by default. */
+export const fetchStaleFlags = ({ days, skip, take }: { days: number; skip: number; take: number }) =>
+  request<PagedResult<FeatureFlag>>("GET", `flags/stale?days=${days}&skip=${skip}&take=${take}`);
+
 export const fetchSummary = () => request<FeatureFlagSummary>("GET", "flags/summary");
 
 export const fetchFlag = (name: string) => request<FeatureFlag>("GET", `flag?${nameQuery(name)}`);
+
+/** A page of the changes made to one flag, or to every flag when none is named, newest first. */
+export const fetchHistory = ({ name, skip, take }: { name?: string; skip: number; take: number }) =>
+  request<PagedResult<FlagChange>>("GET", `history?${name === undefined ? "" : `${nameQuery(name)}&`}skip=${skip}&take=${take}`);
 
 export const fetchProviderGroups = () => request<Array<ProviderGroup>>("GET", "provider-groups");
 

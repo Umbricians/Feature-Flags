@@ -10,7 +10,8 @@ import { mayDo } from "../display.js";
 export type FlagEditorMode = "off" | "everyone" | "conditions";
 
 export interface FlagEditorState {
-  readonly flag: FeatureFlag;
+  /** The flag being edited; null when the settings are for several flags at once. */
+  readonly flag: FeatureFlag | null;
   readonly mode: FlagEditorMode;
   /** The conditions being edited; kept while the flag is off or on for everyone, so switching back restores them. */
   readonly conditions: ReadonlyArray<FlagCondition>;
@@ -43,6 +44,15 @@ export function loadEditor(flag: FeatureFlag): FlagEditorState {
   const mode: FlagEditorMode = !flag.enabled ? "off" : conditions.length > 0 ? "conditions" : "everyone";
   const state: FlagEditorState = { flag, mode, conditions, match, matchSwitchedForRoot: false, dirty: false, loaded: { enabled: false, conditions: [], match } };
   return { ...state, loaded: savePayload(state) };
+}
+
+/**
+ * The editor for settings that will replace those of several flags. It starts from no conditions, not from any one
+ * flag's, and on "on with conditions", since switching several flags on or off has quicker ways.
+ */
+export function newEditor(): FlagEditorState {
+  const state = { flag: null, mode: "conditions", conditions: [], match: "any", matchSwitchedForRoot: false, dirty: false } as const;
+  return { ...state, loaded: savePayload({ ...state, loaded: { enabled: false, conditions: [], match: "any" } }) };
 }
 
 export function setMode(state: FlagEditorState, mode: FlagEditorMode): FlagEditorState {
@@ -137,7 +147,7 @@ function isEmptyAudience(condition: FlagCondition): boolean {
 
 /** The catalog allows saving, the user may change flags, nothing blocks it, and something changed. */
 export function canSave(state: FlagEditorState, canManage: boolean, editorNames: ReadonlyArray<string>): boolean {
-  return mayDo(state.flag, "save", canManage).allowed && state.dirty && saveBlocker(state, editorNames) === null;
+  return state.flag !== null && mayDo(state.flag, "save", canManage).allowed && state.dirty && saveBlocker(state, editorNames) === null;
 }
 
 function changed(state: FlagEditorState): FlagEditorState {

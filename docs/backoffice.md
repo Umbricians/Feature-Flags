@@ -52,6 +52,24 @@ Turning a flag off keeps who it was for, so turning it back on gives it to the s
 
 The site picks up a change within a few seconds, on every server.
 
+## Changing several flags at once
+
+Tick the box beside each flag you want to change, in the list or on the cards. The box on a section's heading ticks
+every flag in the section, including those on other pages; when the list is filtered, only the flags that match. A bar
+then shows how many are selected, with what you can do to them:
+
+- **Turn on** asks you to confirm first, saying how many will be on for everyone and how many only when the conditions
+  they kept hold.
+- **Turn off** happens straight away. Each flag keeps who it was for.
+- **Custom settings...** opens the same form as [one flag's settings](#choosing-who-a-flag-is-for). What you choose
+  replaces the settings and conditions of every selected flag, except that **Off** leaves each flag's conditions as they
+  are.
+- **Reset to default** removes the settings saved here, after asking you to confirm.
+
+Flags are changed one after another, so if one can't be changed the others still are. A message then lists each flag
+that wasn't changed, and why. Flags already as you asked are left alone. A flag that can't be changed here has no box,
+and nor does any flag when you can't change flags.
+
 ## Choosing who a flag is for
 
 Choose a flag's name to open it.
@@ -119,11 +137,48 @@ The **Info** panel shows the flag's description, its default, where it was decla
 Open the flag and choose **Reset to default**, then confirm. Your setting is removed and the flag goes back to the
 developers' setting, which the confirmation names.
 
+## Seeing what changed
+
+The **History** tab beside the list shows every change made to a flag on this site, newest first: when, which flag,
+what it was before and after, and who or what changed it. Each flag has a **History** tab of its own with just its
+changes. **Default** means the flag had no setting here at that point, so it was as the developers set it.
+
+To say why you are making a change, fill in **Note** before you save, on one flag or in the custom settings for several.
+It is optional, and shows in the history. The on/off switch in the list, turning several flags on or off, and resetting
+have no note.
+
+To undo a change, open the flag's **History** tab and choose **Put back** beside it, then confirm. The flag goes back to
+how it was *before* that change, replacing any changes made since. This is a change like any other, so it is in the
+history too. **Put back** isn't offered when you can't change the flag, or when saving its earlier setting would be
+refused, such as a **Custom** one or one with a condition that is no longer registered.
+
+Changes made by the site's code are listed as **Code**. When a member or member group is deleted, Feature Flags takes it
+out of each audience, which is listed as automatic. Changes made before the site had this version of Feature Flags
+weren't recorded.
+
+For developers: the history is never cleared. An entry keeps the settings as they were, including the keys of members in
+an audience, also after a member is deleted. To clear old entries, delete rows from `umbriciansFeatureFlagsHistory`.
+
 ## Undeclared flags
 
 When the developers remove a flag that someone had changed here, its setting is left behind with no effect. The
 **Show** filter lists these as **Undeclared flags**, with a count. Choose **Remove** to delete one; this can't be
 undone.
+
+## Finding stale flags
+
+A flag that has done its job is best removed from the code. The **Stale** tab beside the list shows the likely ones:
+
+- flags whose setting here hasn't changed for the time you choose (90 days to begin with), longest first;
+- flags that are on for everyone by default and have no setting here. There is no date for these, so they are
+  listed whichever time you choose.
+
+Each comes with a suggestion for the developers: keep the feature and remove its flag, remove both, or check whether the
+conditions are still needed. They are only suggestions. A flag kept as an off switch for emergencies is meant to stay on
+for months, and another environment may still need a flag that is stale in this one.
+
+A flag that is off by default and has no setting here isn't listed: it is usually new, and Feature Flags can't tell
+how long it has been that way.
 
 ## When you can't change anything
 

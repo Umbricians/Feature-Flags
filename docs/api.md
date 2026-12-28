@@ -84,12 +84,14 @@ curl -s -X DELETE -H "Authorization: Bearer $TOKEN" "$SITE/umbraco/umbriciansfea
 | Endpoint | |
 | --- | --- |
 | `GET flags?skip&take&filter&state&show&marks&section&tag&orderBy` | A page of flags (at most 100), searched, filtered and sorted across every flag, as `{ total, items }`. `state` is `off`, `everyone`, `audience`, `conditions` or `custom`. `show` is `declared` (the default) or `undeclared`; `marks` narrows to flags with every one of `changed`, `differs` and `twice`. `section` is a section's name, or empty for flags in no section; leave it out for every section. `orderBy` is `name` (the default), `section` or `updated`. |
+| `GET flags/stale?days&skip&take` | A page of flags (at most 100) that [may have done their job](backoffice.md#finding-stale-flags), as `{ total, items }`: declared flags whose setting here hasn't changed for `days` days (90 by default, 1 to 3650), longest first, then those on for everyone by default with no setting here. |
 | `GET flags/summary` | The sections and tags in use, counts, whether overrides are read-only, and the environment's name. |
 | `GET flag?name=` | One flag. |
+| `GET history?name&skip&take` | A page of changes (at most 100), newest first, as `{ total, items }`: one flag's when `name` is given, otherwise every flag's. Each is `{ id, flagName, isDeclared, cause, changedBy, changedByName, changedUtc, note, before, after }`. `cause` is `editor`, `code` or `memberCleanup`. `before` and `after` are `{ state, summary, settings, canPutBack, definition }`, or null where the flag used its default. `canPutBack` says whether a save would accept those settings; the backoffice offers Put back only when it is true. |
 | `GET provider-groups` | The groups the site's group providers offer. |
 | `GET conditions` | The conditions registered on the site, as `[ { name, displayName } ]`; `name` is the filter's name as the C# condition gives it. The backoffice offers these in "Add condition". |
 | `GET roots?keys=` | The sites (top-level content nodes) the [Root condition](conditions.md#root-only-on-these-sites-umbriciansroot) can name, as `[ { key, name, domains, deleted } ]`. Without `keys`, every root. With `keys` (comma-separated), just those, and a key with no root any more has `deleted` true and no name. `domains` are those assigned to the root itself. |
-| `PUT flag?name=` | Save a flag's settings. Body: `{ "enabled": true, "conditions": [ { "name": "...", "parameters": { } } ], "match": "any" }`. Returns the flag as it is now. |
+| `PUT flag?name=` | Save a flag's settings. Body: `{ "enabled": true, "conditions": [ { "name": "...", "parameters": { } } ], "match": "any", "note": "Launch day" }`. `note` is optional, at most 500 characters, and is kept in the history when the save changes the flag. Returns the flag as it is now. |
 | `PUT flag/enabled?name=` | Switch a flag on or off, keeping its conditions. Body: `{ "enabled": true }`. Returns the flag. |
 | `DELETE flag?name=` | Reset a flag to its default, or remove the setting of a flag nobody declares any more. Returns the flag; for a removed flag there is nothing left to return, so the body is empty. |
 
@@ -131,7 +133,8 @@ change would come only in the package for a new Umbraco major, as `/api/v2/`, an
 ## Good to know
 
 - **Last save wins.** There is no `ETag` or `If-Match`: a save replaces what is there, whoever saved it last.
-- **No bulk endpoint.** To change many flags, call `PUT flag` once for each.
+- **No bulk endpoint.** To change many flags, call `PUT flag` once for each, as the backoffice does when an editor
+  changes several at once.
 - A save replaces all of a flag's conditions, so send the ones you want to keep as well as the ones you change. Read
   the flag first with `GET flag`.
 - Changes made through the API publish the same [notifications](notifications.md) as any other, with the cause `Editor`.

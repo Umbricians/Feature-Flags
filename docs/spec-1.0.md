@@ -333,8 +333,8 @@ After 1.0, if asked for:
 Out of scope, with what covers the need instead:
 
 - **Permissions per section:** a Saving handler refuses the change (a docs example).
-- **A history of changes:** a Saved/Reset handler writes to Umbraco's audit log (a docs example). A history screen
-  can follow 1.0.
+- **A history of changes:** a Saved/Reset handler writes to Umbraco's audit log (a docs example). The
+  [history screen](backoffice.md#seeing-what-changed) was added later.
 - **Umbraco Deploy or uSync:** overrides belong to each environment; scripts copy them through the Management API. A
   connector would be its own package.
 

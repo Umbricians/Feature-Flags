@@ -29,6 +29,7 @@ builder.AddNotificationHandler<FeatureFlagOverrideSavingNotification, MyHandler>
 | `UserKey` | the key of the backoffice user who made the change; `null` from code that didn't credit a user, and for member clean-up |
 | `When` | when the change was made, from the site's `TimeProvider` |
 | `Cause` | `Editor` (the backoffice), `Code` (`IFeatureFlagService`) or `MemberCleanup` |
+| `Note` | why the change was made, on the Saving and Saved notifications, when the editor gave a reason; otherwise `null` |
 | `Messages` | Umbraco's event messages, for whoever asked for the change |
 
 The Saving and Saved notifications of one change share their `State` dictionary, as Umbraco's own pairs do, so a
@@ -121,6 +122,9 @@ public class BillingFlagsGuard(IUserService users) :
 ```
 
 ## Example: write every change to Umbraco's audit log
+
+Feature Flags keeps its own [history](backoffice.md#seeing-what-changed). Do this as well when you want changes in
+Umbraco's log, or as a pattern for sending them somewhere else.
 
 This handles the Saved and Reset notifications, so only changes that were made are logged, and on the server that made
 them. Umbraco's audit log wants a user, so changes without one are logged as the super user.

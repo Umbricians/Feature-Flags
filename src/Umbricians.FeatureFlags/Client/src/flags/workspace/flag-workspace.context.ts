@@ -2,8 +2,7 @@ import { UmbEntityContext } from "@umbraco-cms/backoffice/entity";
 import { UmbContextBase } from "@umbraco-cms/backoffice/class-api";
 import type { UmbControllerHost } from "@umbraco-cms/backoffice/controller-api";
 import { UmbLocalizationController } from "@umbraco-cms/backoffice/localization-api";
-import { UmbArrayState, UmbBooleanState, UmbObjectState } from "@umbraco-cms/backoffice/observable-api";
-import { umbExtensionsRegistry } from "@umbraco-cms/backoffice/extension-registry";
+import { UmbBooleanState, UmbObjectState } from "@umbraco-cms/backoffice/observable-api";
 import { UMB_NOTIFICATION_CONTEXT } from "@umbraco-cms/backoffice/notification";
 import { UMB_DISCARD_CHANGES_MODAL, umbConfirmModal, umbOpenModal } from "@umbraco-cms/backoffice/modal";
 import { UmbViewContext } from "@umbraco-cms/backoffice/view";
@@ -14,43 +13,19 @@ import {
   type UmbRoutableWorkspaceContext,
   type UmbWorkspaceEditorContext,
 } from "@umbraco-cms/backoffice/workspace";
-import {
-  fetchConditions,
-  fetchFlag,
-  fetchProviderGroups,
-  resetFlag,
-  saveFlag,
-  type ConditionMatch,
-  type FeatureFlag,
-  type FlagCondition,
-  type ProviderGroup,
-  type RegisteredCondition,
-} from "../../api/feature-flags.resource.js";
+import { fetchFlag, resetFlag, saveFlag, type FeatureFlag, type FlagChange } from "../../api/feature-flags.resource.js";
 import { FeatureFlagsRequestError, describeFailure } from "../../api/request-error.js";
 import { FEATURE_FLAG_ENTITY_TYPE, FEATURE_FLAG_WORKSPACE_ALIAS } from "../../constants.js";
 import { flagEntity } from "../entity.js";
 import { FeatureFlagPublicWorkspaceContext } from "./flag-workspace.public-context.js";
 import { FEATURE_FLAGS_PERMISSION_MANAGE } from "../../permissions/constants.js";
 import { observePermission } from "../../permissions/permissions.js";
-import { addableConditions } from "../../conditions/condition-names.js";
 import { stateLabel } from "../describe.js";
 import { mayDo } from "../display.js";
+import { canPutBack } from "../history/history.js";
 import { routedViewAlias } from "./routed-view.js";
 import { FeatureFlagEditorElement } from "./flag-editor.element.js";
-import {
-  addCondition,
-  canSave,
-  loadEditor,
-  removeCondition,
-  saveBlocker,
-  savePayload,
-  setConditionParameters,
-  setMatch,
-  setMode,
-  type FlagEditorMode,
-  type FlagEditorState,
-  type SaveBlocker,
-} from "./flag-editor-state.js";
+import { FlagSettingsEditorContext } from "./flag-settings-editor.context.js";
 
 /** One of the workspace editor's tabs: its manifest, and its view context's internal activation. */
 type EditorTab = { manifest: { alias: string; meta: { pathname: string } }; _internal_activate?: () => void };
@@ -71,32 +46,8 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
   #flag = new UmbObjectState<FeatureFlag | undefined>(undefined);
   readonly flag = this.#flag.asObservable();
 
-  #providerGroups = new UmbArrayState<ProviderGroup>([], (group) => group.id);
-  readonly providerGroups = this.#providerGroups.asObservable();
-
-  #editor = new UmbObjectState<FlagEditorState | undefined>(undefined);
-  readonly mode = this.#editor.asObservablePart((state) => state?.mode ?? "off");
-  readonly conditions = this.#editor.asObservablePart((state) => state?.conditions ?? ([] as ReadonlyArray<FlagCondition>));
-  readonly match = this.#editor.asObservablePart((state): ConditionMatch => state?.match ?? "any");
-  /** Whether adding the Root condition just switched the match to All. */
-  readonly matchSwitchedForRoot = this.#editor.asObservablePart((state) => state?.matchSwitchedForRoot ?? false);
-  readonly dirty = this.#editor.asObservablePart((state) => state?.dirty ?? false);
-
-  #registered = new UmbArrayState<RegisteredCondition>([], (condition) => condition.name);
-  /** The conditions registered in C#, which flags can use. */
-  readonly registered = this.#registered.asObservable();
-
-  #editorNames = new UmbArrayState<string>([], (name) => name);
-  /** The `meta.name` of every condition editor the backoffice has. */
-  readonly editorNames = this.#editorNames.asObservable();
-
-  #addable = new UmbArrayState<RegisteredCondition>([], (condition) => condition.name);
-  /** The conditions the Add menu offers: registered, with an editor, and not yet on the flag. */
-  readonly addable = this.#addable.asObservable();
-
-  #blocker = new UmbObjectState<{ reason: SaveBlocker | null }>({ reason: null });
-  /** Why the editor can't save what it holds, beyond what the catalog says; null when nothing blocks it. */
-  readonly saveBlocker = this.#blocker.asObservablePart((blocker) => blocker.reason);
+  /** The settings being edited, which the Settings tab and the conditions' editors read and change. */
+  readonly settings = new FlagSettingsEditorContext(this);
 
   #saving = new UmbBooleanState(false);
   readonly saving = this.#saving.asObservable();
@@ -127,14 +78,6 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
     new FeatureFlagPublicWorkspaceContext(this, this.flag);
     observePermission(this, FEATURE_FLAGS_PERMISSION_MANAGE, (permitted) => this.#canManage.setValue(permitted));
     this.consumeContext(UMB_NOTIFICATION_CONTEXT, (context) => (this.#notifications = context));
-    this.observe(
-      umbExtensionsRegistry.byType("umbriciansFeatureFlagsCondition"),
-      (manifests) => {
-        this.#editorNames.setValue(manifests.map((manifest) => manifest.meta.name));
-        this.#refresh();
-      },
-      "umbriciansConditionEditors",
-    );
     // Leaving the editor with unsaved changes asks first, as Umbraco's own workspaces do.
     window.addEventListener("willchangestate", this.#onWillNavigate);
     window.addEventListener("beforeunload", this.#onBeforeUnload);
@@ -148,7 +91,7 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
   }
 
   #onWillNavigate = async (event: Event) => {
-    if (this.#allowNavigateAway || !this.#editor.getValue()?.dirty) return true;
+    if (this.#allowNavigateAway || !this.settings.getState()?.dirty) return true;
     const url = (event as CustomEvent<{ url: string | URL }>).detail.url;
     if (!umbWorkspaceWillNavigateAway(this.routes, this.getUnique(), url)) return true;
     // The modal is asynchronous and the event is not, so stop the navigation now and push it again once discarding is confirmed.
@@ -166,7 +109,7 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
   };
 
   #onBeforeUnload = (event: BeforeUnloadEvent) => {
-    if (this.#editor.getValue()?.dirty) {
+    if (this.settings.getState()?.dirty) {
       event.preventDefault();
       event.returnValue = "";
     }
@@ -193,16 +136,9 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
     this.#view.setTitle(name);
     this.#loading.setValue(true);
     try {
-      const [flag, providerGroups, registered] = await Promise.all([
-        fetchFlag(name),
-        fetchProviderGroups().catch(() => [] as Array<ProviderGroup>),
-        fetchConditions().catch(() => [] as Array<RegisteredCondition>),
-      ]);
+      const [flag] = await Promise.all([fetchFlag(name), this.settings.loadChoices()]);
       this.#flag.setValue(flag);
-      this.#providerGroups.setValue(providerGroups);
-      this.#registered.setValue(registered);
-      this.#editor.setValue(loadEditor(flag));
-      this.#refresh();
+      this.settings.load(flag);
       this.#notFound.setValue(false);
     } catch (error) {
       const notFound = error instanceof FeatureFlagsRequestError && error.status === 404;
@@ -255,36 +191,15 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
     requestAnimationFrame(() => requestAnimationFrame(() => this.#reassertTitle()));
   }
 
-  setMode(mode: FlagEditorMode) {
-    this.#apply((state) => setMode(state, mode));
-  }
-
-  /** Adds a condition by the name it is registered under. */
-  addCondition(name: string) {
-    this.#apply((state) => addCondition(state, name));
-  }
-
-  removeCondition(index: number) {
-    this.#apply((state) => removeCondition(state, index));
-  }
-
-  setConditionParameters(index: number, parameters: Record<string, unknown>) {
-    this.#apply((state) => setConditionParameters(state, index, parameters));
-  }
-
-  setMatch(match: ConditionMatch) {
-    this.#apply((state) => setMatch(state, match));
-  }
-
   async save() {
-    const editor = this.#editor.getValue();
-    if (!editor || !canSave(editor, this.#canManage.getValue(), this.#editorNames.getValue())) return;
-    const payload = savePayload(editor);
+    const flag = this.#flag.getValue();
+    const payload = this.settings.payloadToSave(this.#canManage.getValue());
+    if (!flag || !payload) return;
     this.#saving.setValue(true);
     try {
-      await saveFlag(editor.flag.name, payload);
+      await saveFlag(flag.name, payload);
       this.#notifications?.peek("positive", {
-        data: { message: this.#localize.term("umbriciansFeatureFlags_saved", editor.flag.name) },
+        data: { message: this.#localize.term("umbriciansFeatureFlags_saved", flag.name) },
       });
       await this.load();
     } catch (error) {
@@ -338,17 +253,37 @@ export class FeatureFlagWorkspaceContext extends UmbContextBase implements UmbRo
     }
   }
 
-  #apply(change: (state: FlagEditorState) => FlagEditorState) {
-    const state = this.#editor.getValue();
-    if (state) this.#editor.setValue(change(state));
-    this.#refresh();
-  }
-
-  /** Works out what the editor offers and what blocks saving, from the editor's state and the editors that exist. */
-  #refresh() {
-    const state = this.#editor.getValue();
-    this.#addable.setValue(state ? addableConditions(this.#registered.getValue(), this.#editorNames.getValue(), state.conditions) : []);
-    this.#blocker.setValue({ reason: state ? saveBlocker(state, this.#editorNames.getValue()) : null });
+  /** Puts the flag back to how it was before a change in its history, once confirmed. */
+  async putBack(change: FlagChange) {
+    const flag = this.#flag.getValue();
+    if (!flag || !canPutBack(change, flag, this.#canManage.getValue())) return;
+    const before = change.before?.settings;
+    const label = change.before ? stateLabel(this.#localize, change.before.state) : this.#localize.term("umbriciansFeatureFlags_putBackDefault");
+    try {
+      await umbConfirmModal(this, {
+        headline: this.#localize.term("umbriciansFeatureFlags_putBackHeadline", flag.name),
+        content: this.#localize.term("umbriciansFeatureFlags_putBackMessage", label, change.before?.summary ?? ""),
+        color: "warning",
+        confirmLabel: this.#localize.term("umbriciansFeatureFlags_putBack"),
+      });
+    } catch {
+      return;
+    } finally {
+      this.#reassertTitle();
+    }
+    this.#saving.setValue(true);
+    try {
+      if (before) await saveFlag(flag.name, { ...before, note: this.#localize.term("umbriciansFeatureFlags_putBackNote") });
+      else await resetFlag(flag.name);
+      this.#notifications?.peek("positive", {
+        data: { message: this.#localize.term("umbriciansFeatureFlags_putBackDone", flag.name) },
+      });
+      await this.load();
+    } catch (error) {
+      this.#fail(error);
+    } finally {
+      this.#saving.setValue(false);
+    }
   }
 
   #fail(error: unknown) {

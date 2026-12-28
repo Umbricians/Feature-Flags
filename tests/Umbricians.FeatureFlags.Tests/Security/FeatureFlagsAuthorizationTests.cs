@@ -86,7 +86,9 @@ public class FeatureFlagsAuthorizationTests
         [
             $"GET flags: {Permissions.View}",
             $"GET flags/summary: {Permissions.View}",
+            $"GET flags/stale: {Permissions.View}",
             $"GET flag: {Permissions.View}",
+            $"GET history: {Permissions.View}",
             $"GET provider-groups: {Permissions.View}",
             $"GET conditions: {Permissions.View}",
             $"GET roots: {Permissions.View}",

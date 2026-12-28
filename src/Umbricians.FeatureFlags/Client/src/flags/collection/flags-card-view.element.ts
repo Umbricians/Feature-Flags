@@ -9,6 +9,8 @@ import type { FeatureFlagsCollectionFilter } from "./flags-collection.repository
 import "./flags-filters.element.js";
 import "./flag-switch.element.js";
 import "./flag-row-actions.element.js";
+import "../bulk/flag-select.element.js";
+import "../bulk/section-select.element.js";
 
 /**
  * The flag list as cards, in its sections. Each card puts the flag's state at the top, as a circle and in words; the
@@ -35,8 +37,15 @@ export class FeatureFlagsCardViewElement extends UmbCollectionViewElementBase<Fe
     return html`
       <umbricians-feature-flags-filters></umbricians-feature-flags-filters>
       ${sections(this._items, this._orderBy).map(
-        (section) => html`
-          ${this._orderBy === "updated" ? nothing : html`<h3>${section.name ?? this.localize.term("umbriciansFeatureFlags_noSection")}</h3>`}
+        (section, index, all) => html`
+          ${this._orderBy === "updated" ? nothing : html`<h3>
+                <umbricians-feature-flags-section-select
+                  .section=${section.name}
+                  .items=${section.items}
+                  .first=${index === 0}
+                  .last=${index === all.length - 1}></umbricians-feature-flags-section-select>
+                ${section.name ?? this.localize.term("umbriciansFeatureFlags_noSection")}
+              </h3>`}
           <div class="grid">${repeat(section.items, (item) => item.unique, (item) => this.#renderCard(item))}</div>
         `,
       )}
@@ -52,6 +61,7 @@ export class FeatureFlagsCardViewElement extends UmbCollectionViewElementBase<Fe
           <strong>${stateLabel(this.localize, item.state)}</strong>
           ${audienceNote(this.localize, item)}
         </div>
+        <umbricians-feature-flags-select .item=${item}></umbricians-feature-flags-select>
       </div>
       <div class="name">
         ${flagName(item, this._orderBy)}
@@ -76,6 +86,9 @@ export class FeatureFlagsCardViewElement extends UmbCollectionViewElementBase<Fe
         display: block;
       }
       h3 {
+        display: flex;
+        align-items: center;
+        gap: var(--uui-size-space-3);
         margin: var(--uui-size-space-5) 0 var(--uui-size-space-3);
       }
       h3:first-of-type {
@@ -145,6 +158,9 @@ export class FeatureFlagsCardViewElement extends UmbCollectionViewElementBase<Fe
         flex-direction: column;
         gap: var(--uui-size-space-1);
         min-width: 0;
+      }
+      .state umbricians-feature-flags-select {
+        margin-left: auto;
       }
       .state-text strong {
         color: var(--state-text);

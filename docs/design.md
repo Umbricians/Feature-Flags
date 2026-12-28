@@ -126,7 +126,7 @@ so the backoffice shows every flag it can read.
   in production from the same deploy. They aren't moved between environments; scripts can copy them through the
   Management API, and a Deploy or uSync connector would be a package of its own.
 
-Storage is a package migration that adds one table, `umbriciansFeatureFlagsOverride`:
+Overrides are stored in a table that a package migration adds, `umbriciansFeatureFlagsOverride`:
 
 | Column | |
 | --- | --- |
@@ -135,6 +135,11 @@ Storage is a package migration that adds one table, `umbriciansFeatureFlagsOverr
 | `definition` | `nvarchar(max)`: the flag in Microsoft's `feature_management` JSON |
 | `updatedBy` | the editor's user key |
 | `updatedUtc` | `datetime` |
+
+A second table, `umbriciansFeatureFlagsHistory`, keeps each change: the flag's stored setting before and after, who or
+what made it, when, and the editor's note. It is written from the Saved and Reset notifications, so it covers changes from
+the backoffice, from code and from member clean-up, also when a site keeps its overrides in a store of its own. A change
+that can't be written there is logged, and the change to the flag stands. Nothing removes old entries.
 
 The migration, and saving overrides through Umbraco's scopes, are tested against SQL Server as well as SQLite, with a
 test site started in the tests. Two saves of a flag with no override can both try to add its row at once; the unique
@@ -307,8 +312,8 @@ package's major follows Umbraco's, one package per major from one source, so 17.
 ### Later
 
 If asked for: variants; repeating time windows; ids for visitors who aren't signed in; conditions by culture; a
-test package; an ASP.NET Core health check; columns in the flag list; `ETag` / `If-Match` and saving several flags
-at once; a note on a change, and a history screen; a connector for Umbraco Deploy or uSync; reading details from Azure App Configuration; marking a single
+test package; an ASP.NET Core health check; columns in the flag list; `ETag` / `If-Match`; saving several flags
+in one request, so that all of them change or none does; a connector for Umbraco Deploy or uSync; reading details from Azure App Configuration; marking a single
 flag read-only in its declaration; a prefix or startup check for provider groups named like member groups; asking
 group providers about visitors who aren't signed in; sections as shortcuts in the Settings tree.
 
