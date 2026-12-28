@@ -149,7 +149,8 @@ have no note.
 
 To undo a change, open the flag's **History** tab and choose **Put back** beside it, then confirm. The flag goes back to
 how it was *before* that change, replacing any changes made since. This is a change like any other, so it is in the
-history too. **Put back** isn't offered when you can't change the flag, or when its earlier setting was **Custom**.
+history too. **Put back** isn't offered when you can't change the flag, or when saving its earlier setting would be
+refused, such as a **Custom** one or one with a condition that is no longer registered.
 
 Changes made by the site's code are listed as **Code**. When a member or member group is deleted, Feature Flags takes it
 out of each audience, which is listed as automatic. Changes made before the site had this version of Feature Flags
