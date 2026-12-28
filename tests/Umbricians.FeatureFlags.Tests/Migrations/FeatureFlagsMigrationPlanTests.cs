@@ -12,13 +12,13 @@ namespace Umbricians.FeatureFlags.Tests.Migrations;
 public class FeatureFlagsMigrationPlanTests
 {
     [Test]
-    public void The_plan_is_recorded_under_the_packages_name_and_runs_both_steps_in_order()
+    public void The_plan_is_recorded_under_the_packages_name_and_runs_its_steps_in_order()
     {
         var plan = new FeatureFlagsMigrationPlan();
 
         Assert.That(plan.Name, Is.EqualTo(Constants.PackageId));
         Assert.That(plan.Transitions.Keys, Does.Contain("3b1f7c52-9e4d-4a26-8f1b-6d2c0e9a4b71").And.Contain("c84e2a19-5f3b-4d7e-a6c0-1b9d8e2f7a35"));
-        Assert.That(plan.FinalState, Is.EqualTo("c84e2a19-5f3b-4d7e-a6c0-1b9d8e2f7a35"));
+        Assert.That(plan.FinalState, Is.EqualTo("5d0e6b7a-2c41-4f98-9b3e-7a81c4d2f606"));
     }
 
     [Test]
@@ -65,6 +65,17 @@ public class FeatureFlagsMigrationPlanTests
         await database.RunAsync(context => new GrantFeatureFlagsPermissionsToAdministrators(context, groups.Service));
 
         Assert.That(groups.Updated, Is.Zero);
+    }
+
+    [Test]
+    public async Task The_third_step_adds_the_history_table_and_running_it_again_is_harmless()
+    {
+        using var database = new TestDatabase();
+
+        await database.CreateHistoryTableAsync();
+        await database.CreateHistoryTableAsync();
+
+        Assert.That((await new FlagHistory(database.Scopes).PageAsync(null, 0, 10)).Total, Is.Zero);
     }
 
     private static IUserGroup Group(string[] permissions)

@@ -74,6 +74,7 @@ internal static class ServiceCollectionExtensions
         services.TryAddSingleton<AudienceGroups>();
         services.TryAddSingleton<FeatureFlagService>();
         services.TryAddSingleton<IFeatureFlagService>(provider => provider.GetRequiredService<FeatureFlagService>());
+        services.TryAddSingleton<FlagHistory>();
         services.TryAddSingleton<FlagResponses>();
         return services;
     }

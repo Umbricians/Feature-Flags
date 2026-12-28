@@ -137,6 +137,28 @@ The **Info** panel shows the flag's description, its default, where it was decla
 Open the flag and choose **Reset to default**, then confirm. Your setting is removed and the flag goes back to the
 developers' setting, which the confirmation names.
 
+## Seeing what changed
+
+The **History** tab beside the list shows every change made to a flag on this site, newest first: when, which flag,
+what it was before and after, and who or what changed it. Each flag has a **History** tab of its own with just its
+changes. **Default** means the flag had no setting here at that point, so it was as the developers set it.
+
+To say why you are making a change, fill in **Note** before you save, on one flag or in the custom settings for several.
+It is optional, and shows in the history. The on/off switch in the list, turning several flags on or off, and resetting
+have no note.
+
+To undo a change, open the flag's **History** tab and choose **Put back** beside it, then confirm. The flag goes back to
+how it was *before* that change, replacing any changes made since. This is a change like any other, so it is in the
+history too. **Put back** isn't offered when you can't change the flag, or when saving its earlier setting would be
+refused, such as a **Custom** one or one with a condition that is no longer registered.
+
+Changes made by the site's code are listed as **Code**. When a member or member group is deleted, Feature Flags takes it
+out of each audience, which is listed as automatic. Changes made before the site had this version of Feature Flags
+weren't recorded.
+
+For developers: the history is never cleared. An entry keeps the settings as they were, including the keys of members in
+an audience, also after a member is deleted. To clear old entries, delete rows from `umbriciansFeatureFlagsHistory`.
+
 ## Undeclared flags
 
 When the developers remove a flag that someone had changed here, its setting is left behind with no effect. The

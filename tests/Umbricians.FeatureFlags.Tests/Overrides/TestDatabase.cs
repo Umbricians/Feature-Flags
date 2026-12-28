@@ -61,6 +61,9 @@ internal sealed class TestDatabase : IDisposable
     /// <summary>Creates the overrides table the way the package's migration does.</summary>
     public Task CreateOverridesTableAsync() => RunAsync(context => new AddFeatureFlagsOverrideTable(context));
 
+    /// <summary>Creates the history table the way the package's migration does.</summary>
+    public Task CreateHistoryTableAsync() => RunAsync(context => new AddFeatureFlagsHistoryTable(context));
+
     // Umbraco keeps its migration context internal, so build it the way Umbraco does when it runs a plan.
     private IMigrationContext NewMigrationContext()
     {

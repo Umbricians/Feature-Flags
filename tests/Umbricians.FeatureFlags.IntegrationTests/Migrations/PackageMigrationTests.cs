@@ -74,14 +74,14 @@ public class PackageMigrationTests : IntegrationTest
     }
 
     [Test]
-    public async Task Umbraco_recorded_that_both_migration_steps_ran()
+    public async Task Umbraco_recorded_that_every_migration_step_ran()
     {
         await using SqlConnection connection = await Site.OpenConnectionAsync();
         await using SqlCommand command = connection.CreateCommand();
         command.CommandText = "SELECT [value] FROM umbracoKeyValue WHERE [key] LIKE '%' + @package";
         command.Parameters.AddWithValue("@package", Constants.PackageId);
 
-        Assert.That(await command.ExecuteScalarAsync(), Is.EqualTo("c84e2a19-5f3b-4d7e-a6c0-1b9d8e2f7a35"));
+        Assert.That(await command.ExecuteScalarAsync(), Is.EqualTo("5d0e6b7a-2c41-4f98-9b3e-7a81c4d2f606"));
     }
 
     [Test]

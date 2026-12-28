@@ -162,7 +162,7 @@ internal sealed class FlagCatalog
     private FeatureFlag Undeclared(SavedOverride entry, bool readOnly)
     {
         FlagSettings? settings = entry.Settings;
-        FeatureFlagState state = settings is null ? FeatureFlagState.Custom : Display(settings);
+        FeatureFlagState state = settings is null ? FeatureFlagState.Custom : _conditions.StateOf(settings);
         return Build(
             entry.Override.FlagName,
             isDeclared: false,
@@ -209,24 +209,11 @@ internal sealed class FlagCatalog
             actions,
             settings is null ? null : _conditions.Summarize(settings));
 
-    // A flag with conditions nobody registered, or that the backoffice can't edit (a targeting condition with percentages
-    // or exclusions), shows as custom: save and switch are refused for it, so it can't be called editable conditions.
-    private FeatureFlagState Display(FlagSettings settings) =>
-        settings.State switch
-        {
-            FlagState.Off => FeatureFlagState.Off,
-            FlagState.Everyone => FeatureFlagState.Everyone,
-            FlagState.Audience => FeatureFlagState.Audience,
-            _ => _conditions.AllRegistered(settings) && _conditions.NotEditableReason(settings) is null
-                ? FeatureFlagState.Conditions
-                : FeatureFlagState.Custom,
-        };
-
     private FeatureFlagState Display(FlagSettings? settings, FeatureDefinition definition)
     {
         if (settings is not null)
         {
-            return Display(settings);
+            return _conditions.StateOf(settings);
         }
 
         return definition.Status == FeatureStatus.Disabled || definition.EnabledFor?.Any() != true

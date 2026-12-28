@@ -58,8 +58,13 @@ export interface FlagSettings {
   match: ConditionMatch;
 }
 
-/** What a save sends. */
-export type SaveSettings = FlagSettings;
+/** What a save sends: the settings, and why, for the flag's history. */
+export interface SaveSettings extends FlagSettings {
+  note?: string;
+}
+
+/** The longest note the server accepts. */
+export const MAX_NOTE_LENGTH = 500;
 
 /** The name of the package's audience condition, Microsoft's targeting filter. */
 export const TARGETING_FILTER = "Microsoft.Targeting";
@@ -166,6 +171,38 @@ export interface FlagQuery {
   section?: string | null;
   tag?: string;
   orderBy?: FlagOrder;
+}
+
+/** What a flag was set to at one time. */
+export interface FlagVersion {
+  state: FlagState;
+  /** What its conditions amounted to in one line. */
+  summary: string | null;
+  /** Null when it used more than settings can say. */
+  settings: FlagSettings | null;
+  /** Whether a save would accept these settings, so the flag can be put back to them. */
+  canPutBack: boolean;
+  /** The flag as it was stored, in Microsoft's feature_management JSON. */
+  definition: string;
+}
+
+/** A change made to a flag on this site. */
+export interface FlagChange {
+  /** Its number in the history, higher for later changes. */
+  id: number;
+  flagName: string;
+  /** Whether anybody declares the flag now. */
+  isDeclared: boolean;
+  cause: "editor" | "code" | "memberCleanup";
+  changedBy: string | null;
+  /** The name of the user who made it, while they still exist. */
+  changedByName: string | null;
+  changedUtc: string;
+  note: string | null;
+  /** The flag's setting before; null when it used its default. */
+  before: FlagVersion | null;
+  /** Its setting after; null when it was reset to its default. */
+  after: FlagVersion | null;
 }
 
 /** Matches Umbraco's PagedViewModel. */

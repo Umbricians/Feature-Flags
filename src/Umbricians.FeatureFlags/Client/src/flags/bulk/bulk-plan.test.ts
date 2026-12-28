@@ -80,6 +80,14 @@ test("other settings are saved to each flag as they are", () => {
   });
 });
 
+test("a note goes with every flag's save, and switching off has none", () => {
+  assert.deepEqual(settingsRequest(setMode(newEditor(), "everyone"), "Launch day"), {
+    kind: "save",
+    settings: { enabled: true, conditions: [], match: "any", note: "Launch day" },
+  });
+  assert.deepEqual(settingsRequest(setMode(newEditor(), "off"), "Launch day"), { kind: "switch", enabled: false });
+});
+
 test("a flag can be chosen when anything can be done to it; an undeclared one can't", () => {
   assert.equal(isSelectable(flag("A")), true);
   const locked = { switch: refused("No."), save: refused("No.") };

@@ -18,7 +18,8 @@ dotnet add package Umbricians.FeatureFlags --version 18.*
 Use the major that matches your Umbraco (17.x, 18.x or 19.x). Restart the site. On first start the package:
 
 - adds Microsoft.FeatureManagement, unless the site already uses it;
-- adds one table to the database, `umbriciansFeatureFlagsOverride`, for editors' settings;
+- adds two tables to the database: `umbriciansFeatureFlagsOverride` for editors' settings, and
+  `umbriciansFeatureFlagsHistory` for the [changes made to them](backoffice.md#seeing-what-changed);
 - gives the Administrators user group its two permissions.
 
 Nothing else needs configuring.

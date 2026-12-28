@@ -47,8 +47,8 @@ export function switchOnCounts(flags: ReadonlyArray<FeatureFlag>): { everyone: n
  * What the settings chosen for several flags ask of each. Off is a switch, not a save: the settings start from no
  * conditions, so saving them would throw away the conditions each flag keeps while it is off.
  */
-export function settingsRequest(state: FlagEditorState): BulkRequest {
-  return state.mode === "off" ? { kind: "switch", enabled: false } : { kind: "save", settings: savePayload(state) };
+export function settingsRequest(state: FlagEditorState, note?: string): BulkRequest {
+  return state.mode === "off" ? { kind: "switch", enabled: false } : { kind: "save", settings: { ...savePayload(state), ...(note ? { note } : {}) } };
 }
 
 /** Whether a flag can be chosen for a change to several: it is declared, and something can be done to it. */

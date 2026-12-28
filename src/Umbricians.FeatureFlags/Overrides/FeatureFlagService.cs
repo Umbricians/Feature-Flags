@@ -66,8 +66,8 @@ internal sealed class FeatureFlagService : IFeatureFlagService
     public Task<FeatureFlagResult> ResetAsync(string name, Guid? userKey = null, CancellationToken cancellationToken = default) =>
         ResetAsync(name, FeatureFlagChangeCause.Code, userKey, cancellationToken);
 
-    /// <summary>Saves settings for a flag.</summary>
-    public async Task<FeatureFlagResult> SaveAsync(string flagName, FlagSettings settings, FeatureFlagChangeCause cause, Guid? userKey, CancellationToken cancellationToken)
+    /// <summary>Saves settings for a flag, with a note of why when the editor gave one.</summary>
+    public async Task<FeatureFlagResult> SaveAsync(string flagName, FlagSettings settings, FeatureFlagChangeCause cause, Guid? userKey, CancellationToken cancellationToken, string? note = null)
     {
         FeatureFlag? flag = await _catalog.FindAsync(flagName, cancellationToken);
         if (flag is null || !flag.IsDeclared)
@@ -75,7 +75,7 @@ internal sealed class FeatureFlagService : IFeatureFlagService
             return FeatureFlagResult.NotFound;
         }
 
-        return await SaveFlagAsync(flag, settings, cause, userKey, cancellationToken);
+        return await SaveFlagAsync(flag, settings, cause, userKey, cancellationToken, note: note);
     }
 
     /// <summary>Switches a flag on or off, keeping its conditions.</summary>
@@ -96,7 +96,7 @@ internal sealed class FeatureFlagService : IFeatureFlagService
     }
 
     /// <summary>Saves settings for a flag that has been found and is declared, if the rules allow it and the conditions are valid.</summary>
-    private async Task<FeatureFlagResult> SaveFlagAsync(FeatureFlag flag, FlagSettings settings, FeatureFlagChangeCause cause, Guid? userKey, CancellationToken cancellationToken, bool validate = true)
+    private async Task<FeatureFlagResult> SaveFlagAsync(FeatureFlag flag, FlagSettings settings, FeatureFlagChangeCause cause, Guid? userKey, CancellationToken cancellationToken, bool validate = true, string? note = null)
     {
         if (!flag.Actions.Save.Allowed)
         {
@@ -119,7 +119,10 @@ internal sealed class FeatureFlagService : IFeatureFlagService
 
         var messages = new EventMessages();
         var saving = new FeatureFlagOverrideSavingNotification(
-            flag.Name, Copy(before?.Settings), before?.Override.Definition, Copy(normalized), json, flag.IsDeclared, userKey, when, cause, messages);
+            flag.Name, Copy(before?.Settings), before?.Override.Definition, Copy(normalized), json, flag.IsDeclared, userKey, when, cause, messages)
+        {
+            Note = note,
+        };
         if (await _events.PublishCancelableAsync(saving))
         {
             return FeatureFlagResult.Cancelled(MessagesIn(messages));
@@ -128,7 +131,7 @@ internal sealed class FeatureFlagService : IFeatureFlagService
         await _store.SaveAsync(new FeatureFlagOverride(flag.Name, json, userKey, when.UtcDateTime), cancellationToken);
         await AfterStoreAsync(() => _events.PublishAsync(
             new FeatureFlagOverrideSavedNotification(
-                flag.Name, Copy(before?.Settings), before?.Override.Definition, Copy(normalized), json, flag.IsDeclared, userKey, when, cause, messages)
+                flag.Name, Copy(before?.Settings), before?.Override.Definition, Copy(normalized), json, flag.IsDeclared, userKey, when, cause, messages) { Note = note }
                 .WithStateFrom(saving),
             cancellationToken));
         return FeatureFlagResult.Saved;

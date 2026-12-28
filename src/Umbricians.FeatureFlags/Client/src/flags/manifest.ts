@@ -64,6 +64,19 @@ export const manifests: Array<UmbExtensionManifest> = [
     },
     conditions: [{ alias: UMB_WORKSPACE_CONDITION, match: FEATURE_FLAGS_ROOT_WORKSPACE_ALIAS }],
   },
+  {
+    type: "workspaceView",
+    alias: "Umbricians.FeatureFlags.WorkspaceView.Root.History",
+    name: "Feature Flags Root Workspace History View",
+    element: () => import("./root/history-root-view.element.js"),
+    weight: 50,
+    meta: {
+      label: "#umbriciansFeatureFlags_history",
+      pathname: "history",
+      icon: "icon-history",
+    },
+    conditions: [{ alias: UMB_WORKSPACE_CONDITION, match: FEATURE_FLAGS_ROOT_WORKSPACE_ALIAS }],
+  },
 
   {
     type: "collection",
@@ -137,6 +150,19 @@ export const manifests: Array<UmbExtensionManifest> = [
       label: "#umbriciansFeatureFlags_definition",
       pathname: "definition",
       icon: "icon-code",
+    },
+    conditions: [{ alias: UMB_WORKSPACE_CONDITION, match: FEATURE_FLAG_WORKSPACE_ALIAS }],
+  },
+  {
+    type: "workspaceView",
+    alias: "Umbricians.FeatureFlags.WorkspaceView.Flag.History",
+    name: "Feature Flag History View",
+    element: () => import("./workspace/views/flag-history-view.element.js"),
+    weight: 50,
+    meta: {
+      label: "#umbriciansFeatureFlags_history",
+      pathname: "history",
+      icon: "icon-history",
     },
     conditions: [{ alias: UMB_WORKSPACE_CONDITION, match: FEATURE_FLAG_WORKSPACE_ALIAS }],
   },

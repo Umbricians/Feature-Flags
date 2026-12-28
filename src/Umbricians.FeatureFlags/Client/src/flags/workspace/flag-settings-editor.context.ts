@@ -1,6 +1,6 @@
 import { UmbContextBase } from "@umbraco-cms/backoffice/class-api";
 import type { UmbControllerHost } from "@umbraco-cms/backoffice/controller-api";
-import { UmbArrayState, UmbObjectState } from "@umbraco-cms/backoffice/observable-api";
+import { UmbArrayState, UmbObjectState, UmbStringState } from "@umbraco-cms/backoffice/observable-api";
 import { umbExtensionsRegistry } from "@umbraco-cms/backoffice/extension-registry";
 import {
   fetchConditions,
@@ -64,6 +64,10 @@ export class FlagSettingsEditorContext extends UmbContextBase {
   /** Why the settings can't be saved, beyond what the catalog says; null when nothing blocks it. */
   readonly saveBlocker = this.#blocker.asObservablePart((blocker) => blocker.reason);
 
+  #note = new UmbStringState("");
+  /** Why the change is being made, for the history. A note alone is nothing to save. */
+  readonly note = this.#note.asObservable();
+
   constructor(host: UmbControllerHost) {
     super(host, FLAG_SETTINGS_EDITOR_CONTEXT);
     this.observe(
@@ -90,12 +94,14 @@ export class FlagSettingsEditorContext extends UmbContextBase {
   /** Starts from a flag's settings as the server has them. */
   load(flag: FeatureFlag) {
     this.#editor.setValue(loadEditor(flag));
+    this.#note.setValue("");
     this.#refresh();
   }
 
   /** Starts settings for several flags, from none of theirs. */
   loadNew() {
     this.#editor.setValue(newEditor());
+    this.#note.setValue("");
     this.#refresh();
   }
 
@@ -106,7 +112,16 @@ export class FlagSettingsEditorContext extends UmbContextBase {
   /** What saving the flag sends, or undefined when it can't be saved or nothing changed. */
   payloadToSave(canManage: boolean): SaveSettings | undefined {
     const state = this.#editor.getValue();
-    return state && canSave(state, canManage, this.#editorNames.getValue()) ? savePayload(state) : undefined;
+    return state && canSave(state, canManage, this.#editorNames.getValue()) ? { ...savePayload(state), note: this.getNote() } : undefined;
+  }
+
+  /** The note, or undefined when there is none. */
+  getNote(): string | undefined {
+    return this.#note.getValue().trim() || undefined;
+  }
+
+  setNote(note: string) {
+    this.#note.setValue(note);
   }
 
   setMode(mode: FlagEditorMode) {

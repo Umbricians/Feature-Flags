@@ -4,6 +4,7 @@ import { FeatureFlagsRequestError, readProblem } from "./request-error.js";
 import type {
   FeatureFlag,
   FeatureFlagSummary,
+  FlagChange,
   FlagQuery,
   PagedResult,
   ProviderGroup,
@@ -65,6 +66,10 @@ export const fetchStaleFlags = ({ days, skip, take }: { days: number; skip: numb
 export const fetchSummary = () => request<FeatureFlagSummary>("GET", "flags/summary");
 
 export const fetchFlag = (name: string) => request<FeatureFlag>("GET", `flag?${nameQuery(name)}`);
+
+/** A page of the changes made to one flag, or to every flag when none is named, newest first. */
+export const fetchHistory = ({ name, skip, take }: { name?: string; skip: number; take: number }) =>
+  request<PagedResult<FlagChange>>("GET", `history?${name === undefined ? "" : `${nameQuery(name)}&`}skip=${skip}&take=${take}`);
 
 export const fetchProviderGroups = () => request<Array<ProviderGroup>>("GET", "provider-groups");
 
