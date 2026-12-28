@@ -44,6 +44,18 @@ export function stateLabel(localize: UmbLocalizationController, state: FeatureFl
   }
 }
 
+/** What the developers are suggested to do with a stale flag in this state. */
+export function staleSuggestion(localize: UmbLocalizationController, state: FeatureFlag["state"]): string {
+  switch (state) {
+    case "everyone":
+      return localize.term("umbriciansFeatureFlags_staleRemoveFlag");
+    case "off":
+      return localize.term("umbriciansFeatureFlags_staleRemoveFeature");
+    default:
+      return localize.term("umbriciansFeatureFlags_staleReview");
+  }
+}
+
 /** The small markers beside a flag: changed here, differs from default, declared twice. */
 export function markers(localize: UmbLocalizationController, item: FeatureFlag): Array<{ label: string; color: "default" | "warning" | "danger" }> {
   const result: Array<{ label: string; color: "default" | "warning" | "danger" }> = [];

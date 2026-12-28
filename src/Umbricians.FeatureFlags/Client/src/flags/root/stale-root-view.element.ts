@@ -5,7 +5,7 @@ import type { UUIPaginationEvent, UUISelectEvent } from "@umbraco-cms/backoffice
 import { FEATURE_FLAGS_PAGE_SIZE } from "../../constants.js";
 import { fetchStaleFlags, type FeatureFlag } from "../../api/feature-flags.resource.js";
 import { describeFailure } from "../../api/request-error.js";
-import { stateLabel } from "../describe.js";
+import { staleSuggestion, stateLabel } from "../describe.js";
 import { stateColor } from "../display.js";
 import { editFlagPath } from "../paths.js";
 
@@ -108,19 +108,8 @@ export class FeatureFlagsStaleRootViewElement extends UmbLitElement {
           ? this.localize.date(flag.override.updatedUtc, { dateStyle: "medium" })
           : this.localize.term("umbriciansFeatureFlags_staleNeverChanged")}
       </uui-table-cell>
-      <uui-table-cell>${this.#suggestion(flag)}</uui-table-cell>
+      <uui-table-cell>${staleSuggestion(this.localize, flag.state)}</uui-table-cell>
     </uui-table-row>`;
-  }
-
-  #suggestion(flag: FeatureFlag) {
-    switch (flag.state) {
-      case "everyone":
-        return this.localize.term("umbriciansFeatureFlags_staleRemoveFlag");
-      case "off":
-        return this.localize.term("umbriciansFeatureFlags_staleRemoveFeature");
-      default:
-        return this.localize.term("umbriciansFeatureFlags_staleReview");
-    }
   }
 
   static override styles = [
