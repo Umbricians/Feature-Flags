@@ -65,6 +65,21 @@ export default {
     usesDefault: "Default",
     changedBy: (name: string, when: string) => `${name} · ${when}`,
 
+    // Stale flags
+    stale: "Stale",
+    staleIntro:
+      "Flags that may have done their job, so the developers can remove them from the code. This looks at this site only: check your other environments before removing one.",
+    staleUnchangedFor: "Not changed here for",
+    staleDays: (count: number) => (count === 365 ? "1 year" : `${count} days`),
+    staleSince: "Unchanged since",
+    staleNeverChanged: "On by default, no setting here",
+    staleSuggestion: "Suggestion",
+    staleRemoveFlag: "Keep the feature and remove its flag.",
+    staleRemoveFeature: "If nobody plans to use it, remove the feature and its flag.",
+    staleReview: "Check whether it still needs its conditions.",
+    staleEmpty: "No stale flags.",
+    staleFailed: "The stale flags couldn't be loaded",
+
     // Audience in words
     everyone: "everyone",
     nobody: "nobody yet",

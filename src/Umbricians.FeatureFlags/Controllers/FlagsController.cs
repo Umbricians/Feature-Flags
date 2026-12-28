@@ -75,10 +75,27 @@ internal sealed class FlagsController : FeatureFlagsControllerBase
         CancellationToken cancellationToken = default)
     {
         FlagListResult result = await _list.PageAsync(new FlagListRequest(skip, take, filter, state, show, marks, section, tag, orderBy), cancellationToken);
-        return result.Problem is { } problem
+        return await PageAsync(result, cancellationToken);
+    }
+
+    /// <summary>
+    /// A page of the flags that may have done their job: those whose setting here hasn't changed for some days, longest
+    /// first, then those on for everyone by default that have no setting here.
+    /// </summary>
+    /// <param name="days">How many days a setting must have been unchanged, from 1 to 3650.</param>
+    /// <param name="skip">How many flags to skip.</param>
+    /// <param name="take">How many to return, at most 100.</param>
+    /// <param name="cancellationToken">Cancelled when the request is.</param>
+    [HttpGet("flags/stale")]
+    [ProducesResponseType<PagedViewModel<FlagResponseModel>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> Stale(int days = 90, int skip = 0, int take = 25, CancellationToken cancellationToken = default) =>
+        await PageAsync(await _list.StaleAsync(days, skip, take, cancellationToken), cancellationToken);
+
+    private async Task<IActionResult> PageAsync(FlagListResult result, CancellationToken cancellationToken) =>
+        result.Problem is { } problem
             ? BadRequest(new ProblemDetails { Type = ProblemTypes.Error, Title = problem.Title, Detail = problem.Detail })
             : Ok(new PagedViewModel<FlagResponseModel> { Total = result.Total, Items = await _responses.ListAsync(result.Items, cancellationToken) });
-    }
 
     /// <summary>The sections and tags flags are in, for the list's filters, and what the list says about the site.</summary>
     [HttpGet("flags/summary")]

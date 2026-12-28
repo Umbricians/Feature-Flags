@@ -12,11 +12,16 @@ internal sealed class FlagList
 {
     public const int MaxPageSize = 100;
 
+    /// <summary>The longest time the stale report can look back, about ten years.</summary>
+    public const int MaxStaleDays = 3650;
+
     private readonly FlagCatalog _catalog;
     private readonly IOptionsMonitor<FeatureFlagsOptions> _options;
+    private readonly TimeProvider _time;
 
-    public FlagList(FlagCatalog catalog, IOptionsMonitor<FeatureFlagsOptions> options)
+    public FlagList(FlagCatalog catalog, IOptionsMonitor<FeatureFlagsOptions> options, TimeProvider time)
     {
+        _time = time;
         _catalog = catalog;
         _options = options;
     }
@@ -24,9 +29,9 @@ internal sealed class FlagList
     /// <summary>A page of flags, searched, filtered and sorted across every flag, or why the request can't be answered.</summary>
     public async Task<FlagListResult> PageAsync(FlagListRequest request, CancellationToken cancellationToken)
     {
-        if (request.Skip < 0 || request.Take < 1 || request.Take > MaxPageSize)
+        if (InvalidPage(request.Skip, request.Take) is { } invalid)
         {
-            return Refused("Invalid page", $"skip must be 0 or more, and take between 1 and {MaxPageSize}.");
+            return invalid;
         }
 
         if (!ApiNames.TryParseState(request.State, out FeatureFlagState? state)
@@ -51,6 +56,34 @@ internal sealed class FlagList
         return new FlagListResult(items, total, null);
     }
 
+    /// <summary>
+    /// A page of the declared flags that may have done their job, so their code can be tidied up: those whose override
+    /// hasn't changed for <paramref name="days"/> days, longest first, then those on for everyone by default that have no
+    /// setting here. A flag that is off by default and has no setting here isn't one: it is usually new, and nothing says
+    /// how long it has been that way.
+    /// </summary>
+    public async Task<FlagListResult> StaleAsync(int days, int skip, int take, CancellationToken cancellationToken)
+    {
+        if (InvalidPage(skip, take) is { } invalid)
+        {
+            return invalid;
+        }
+
+        if (days is < 1 or > MaxStaleDays)
+        {
+            return Refused("Invalid number of days", $"days must be between 1 and {MaxStaleDays}.");
+        }
+
+        DateTime before = _time.GetUtcNow().UtcDateTime.AddDays(-days);
+        FeatureFlag[] stale = (await _catalog.GetAllAsync(cancellationToken))
+            .Where(flag => flag.IsDeclared
+                && (flag.Override is { } saved ? saved.UpdatedUtc <= before : flag.State == FeatureFlagState.Everyone))
+            .OrderBy(flag => flag.Override?.UpdatedUtc ?? DateTime.MaxValue)
+            .ThenBy(flag => flag.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+        return new FlagListResult(stale.Skip(skip).Take(take).ToArray(), stale.Length, null);
+    }
+
     /// <summary>The sections and tags declared flags are in, for the list's filters, and what the list says about the site.</summary>
     public async Task<FlagListSummary> SummaryAsync(CancellationToken cancellationToken)
     {
@@ -68,6 +101,10 @@ internal sealed class FlagList
             flags.Count - declared.Length,
             _options.CurrentValue.OverridesAreReadOnly());
     }
+
+    private static FlagListResult? InvalidPage(int skip, int take) => skip < 0 || take < 1 || take > MaxPageSize
+        ? Refused("Invalid page", $"skip must be 0 or more, and take between 1 and {MaxPageSize}.")
+        : null;
 
     private static FlagListResult Refused(string title, string detail) => new([], 0, new FlagListProblem(title, detail));
 }

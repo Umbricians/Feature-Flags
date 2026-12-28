@@ -84,6 +84,7 @@ curl -s -X DELETE -H "Authorization: Bearer $TOKEN" "$SITE/umbraco/umbriciansfea
 | Endpoint | |
 | --- | --- |
 | `GET flags?skip&take&filter&state&show&marks&section&tag&orderBy` | A page of flags (at most 100), searched, filtered and sorted across every flag, as `{ total, items }`. `state` is `off`, `everyone`, `audience`, `conditions` or `custom`. `show` is `declared` (the default) or `undeclared`; `marks` narrows to flags with every one of `changed`, `differs` and `twice`. `section` is a section's name, or empty for flags in no section; leave it out for every section. `orderBy` is `name` (the default), `section` or `updated`. |
+| `GET flags/stale?days&skip&take` | A page of flags (at most 100) that [may have done their job](backoffice.md#finding-stale-flags), as `{ total, items }`: declared flags whose setting here hasn't changed for `days` days (90 by default, 1 to 3650), longest first, then those on for everyone by default with no setting here. |
 | `GET flags/summary` | The sections and tags in use, counts, whether overrides are read-only, and the environment's name. |
 | `GET flag?name=` | One flag. |
 | `GET provider-groups` | The groups the site's group providers offer. |

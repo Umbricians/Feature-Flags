@@ -40,6 +40,19 @@ export const manifests: Array<UmbExtensionManifest> = [
   },
   {
     type: "workspaceView",
+    alias: "Umbricians.FeatureFlags.WorkspaceView.Root.Stale",
+    name: "Feature Flags Root Workspace Stale View",
+    element: () => import("./root/stale-root-view.element.js"),
+    weight: 40,
+    meta: {
+      label: "#umbriciansFeatureFlags_stale",
+      pathname: "stale",
+      icon: "icon-time",
+    },
+    conditions: [{ alias: UMB_WORKSPACE_CONDITION, match: FEATURE_FLAGS_ROOT_WORKSPACE_ALIAS }],
+  },
+  {
+    type: "workspaceView",
     alias: "Umbricians.FeatureFlags.WorkspaceView.Root.Flags",
     name: "Feature Flags Root Workspace Flags View",
     element: () => import("./root/flags-root-view.element.js"),
