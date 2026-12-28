@@ -449,6 +449,16 @@ public class FlagApiTests
         Assert.That(version.CanPutBack, Is.True);
     }
 
+    [Test]
+    public async Task A_custom_version_with_settings_cannot_be_put_back()
+    {
+        FlagVersionModel version = await VersionInHistoryAsync(
+            """{ "id": "Checkout", "enabled": true, "conditions": { "client_filters": [ { "name": "Nobody.Registered" } ] } }""");
+
+        Assert.That((version.State, version.Settings is null), Is.EqualTo(("custom", false)));
+        Assert.That(version.CanPutBack, Is.False);
+    }
+
     /// <summary>The version a reset of Checkout leaves in the history as its "before", when it was stored as this JSON.</summary>
     private static async Task<FlagVersionModel> VersionInHistoryAsync(string json)
     {
