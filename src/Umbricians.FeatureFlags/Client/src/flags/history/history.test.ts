@@ -25,6 +25,10 @@ test("a flag can be put back to settings it can be saved with", () => {
   assert.equal(canPutBack({ before: { ...version, state: "custom", settings: null } }, flag(), true), false);
 });
 
+test("a flag can't be put back to settings the server says a save would refuse", () => {
+  assert.equal(canPutBack({ before: { ...version, state: "off", canPutBack: false } }, flag(), true), false);
+});
+
 test("a flag can be put back to its default while it has a setting to remove", () => {
   assert.equal(canPutBack({ before: null }, flag(), true), true);
   assert.equal(canPutBack({ before: null }, flag({ reset: refused }), true), false);
