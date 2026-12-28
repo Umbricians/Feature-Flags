@@ -25,7 +25,7 @@
     <PackageValidationBaselineVersion>17.3.0</PackageValidationBaselineVersion>
   </PropertyGroup>
   <PropertyGroup Condition="'$(UmbracoMajor)' == '18'">
-    <UmbracoVersion Condition="'$(UmbracoVersion)' == ''">18.3.2</UmbracoVersion>
+    <UmbracoVersion Condition="'$(UmbracoVersion)' == ''">18.4.0</UmbracoVersion>
     <UmbracoTargetFramework>net10.0</UmbracoTargetFramework>
     <AspNetCoreVersion>10.0.15</AspNetCoreVersion>
     <PackageValidationBaselineVersion>18.3.0</PackageValidationBaselineVersion>
