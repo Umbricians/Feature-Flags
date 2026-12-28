@@ -61,7 +61,7 @@ internal sealed class FlagResponses
             State = ApiNames.State(settings is null ? FeatureFlagState.Custom : _conditions.StateOf(settings)),
             Summary = settings is null ? null : _conditions.Summarize(settings),
             Settings = Settings(settings),
-            CanPutBack = settings is not null && _conditions.StateOf(settings) != FeatureFlagState.Custom,
+            CanPutBack = settings is not null && _conditions.Validate(settings).Count == 0,
             Definition = json,
         };
     }
