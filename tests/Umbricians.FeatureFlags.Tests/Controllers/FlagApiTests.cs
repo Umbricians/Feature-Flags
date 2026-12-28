@@ -441,6 +441,26 @@ public class FlagApiTests
         Assert.That(changes[2].After!.Settings!.Enabled, Is.True);
     }
 
+    [Test]
+    public async Task A_version_the_backoffice_can_save_can_be_put_back()
+    {
+        FlagVersionModel version = await VersionInHistoryAsync(FlagDefinitions.ToJson("Checkout", FlagSettings.ForAudience(true, null)));
+
+        Assert.That(version.CanPutBack, Is.True);
+    }
+
+    /// <summary>The version a reset of Checkout leaves in the history as its "before", when it was stored as this JSON.</summary>
+    private static async Task<FlagVersionModel> VersionInHistoryAsync(string json)
+    {
+        using var database = new Overrides.TestDatabase();
+        await database.CreateHistoryTableAsync();
+        var history = new FlagHistory(database.Scopes);
+        await history.AddAsync(new FlagChange("Checkout", json, null, FeatureFlagChangeCause.Editor, Editor, new DateTime(2026, 12, 1, 9, 0, 0, DateTimeKind.Utc), null));
+
+        var page = (PagedViewModel<FlagChangeResponseModel>)((OkObjectResult)await new HistoryController(history, Responses(Site())).History()).Value!;
+        return page.Items.Single().Before!;
+    }
+
     [TestCase(-1, 25)]
     [TestCase(0, 0)]
     [TestCase(0, 101)]
