@@ -57,7 +57,7 @@ Each Umbraco major has its own package. Install the one that matches your Umbrac
 | Umbraco version | Feature Flags to install |
 | --- | --- |
 | 17.9.0 or later | 17.x |
-| 18.3.2 or later | 18.x |
+| 18.4.0 or later | 18.x |
 | 19.0.0 or later | 19.x |
 
 NuGet picks the right one if you install the major that matches, for example:
