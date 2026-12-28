@@ -25,9 +25,9 @@ export function changeAuthor(change: Pick<FlagChange, "cause" | "changedByName">
 
 /**
  * Whether the flag can be put back to how it was before a change: to its default when it had no setting then, otherwise
- * to settings the backoffice can save. The server still checks them, since a condition may have gone since.
+ * to settings the server says a save accepts. The save checks them again, since a condition may have gone since.
  */
 export function canPutBack(change: Pick<FlagChange, "before">, flag: Pick<FeatureFlag, "isDeclared" | "actions">, canManage: boolean): boolean {
   if (!canManage || !flag.isDeclared) return false;
-  return change.before ? change.before.settings !== null && flag.actions.save.allowed : flag.actions.reset.allowed;
+  return change.before ? change.before.canPutBack && flag.actions.save.allowed : flag.actions.reset.allowed;
 }

@@ -180,6 +180,8 @@ export interface FlagVersion {
   summary: string | null;
   /** Null when it used more than settings can say. */
   settings: FlagSettings | null;
+  /** Whether a save would accept these settings, so the flag can be put back to them. */
+  canPutBack: boolean;
   /** The flag as it was stored, in Microsoft's feature_management JSON. */
   definition: string;
 }
